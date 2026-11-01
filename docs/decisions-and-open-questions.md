@@ -9,6 +9,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | Project concept | Modern spiritual successor to a classic skiing pursuit arcade game |
 | Working title | PROJECT YETI |
 | Visual direction | **Confirmed — Direction A:** Low Poly 3D models rendered through a perspective/isometric camera |
+| MVP asset pipeline | **Confirmed:** pre-render the Low Poly 3D models into 2D sprites/sprite sheets for Phaser; real-time browser 3D is out of scope for the MVP |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -32,11 +33,10 @@ This log distinguishes confirmed direction from proposals that still require use
 ## Open questions, prioritized
 
 ### P0 — Resolve before implementation
-1. **Asset rendering pipeline:** Should the confirmed low-poly 3D assets be pre-rendered to 2D sprites/sprite sheets, or rendered in real time in the browser? **MVP recommendation:** pre-rendered sprites/sprite sheets in Phaser, because this preserves the 3D look with lower rendering and performance risk.
-2. **Projection/gameplay model:** Is a 2D gameplay plane under the fixed perspective/isometric camera sufficient, or does playtesting justify a true isometric coordinate system?
-3. **Controls:** Direct left/right steering, or steering with momentum/inertia?
-4. **Failure model:** Does any collision cause a penalty, or should only some obstacles be immediately fatal?
-5. **Yeti pacing:** Does the Yeti arrive after a fixed time/distance, or is it present from the beginning at a safe distance?
+1. **Projection/gameplay model:** Is a 2D gameplay plane under the fixed perspective/isometric camera sufficient, or does playtesting justify a true isometric coordinate system?
+2. **Controls:** Direct left/right steering, or steering with momentum/inertia?
+3. **Failure model:** Does any collision cause a penalty, or should only some obstacles be immediately fatal?
+4. **Yeti pacing:** Does the Yeti arrive after a fixed time/distance, or is it present from the beginning at a safe distance?
 
 ### P1 — Resolve during prototype
 6. Should the Yeti's catch-up rate respond to player performance?
@@ -52,4 +52,4 @@ This log distinguishes confirmed direction from proposals that still require use
 
 ## Decision process
 
-Resolve P0 questions in conversation and update the GDD and this log. The visual-production decision is confirmed; do not reopen it as an illustration-2D alternative. Do not silently convert a proposal into a confirmed decision.
+Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction and MVP asset pipeline are confirmed; do not reopen illustration 2D or real-time browser 3D as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
