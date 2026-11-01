@@ -12,6 +12,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP asset pipeline | **Confirmed:** pre-render the Low Poly 3D models into 2D sprites/sprite sheets for Phaser; real-time browser 3D is out of scope for the MVP |
 | MVP controls | **Confirmed:** direct left/right keyboard steering with no momentum or inertia |
 | MVP collision model | **Confirmed:** trees and rocks end the run; snow mounds cause a brief slowdown |
+| MVP Yeti pacing | **Confirmed:** a short safe opening distance, then progressively increasing pursuit pressure |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -35,7 +36,6 @@ This log distinguishes confirmed direction from proposals that still require use
 
 ### P0 — Resolve before implementation
 1. **Projection/gameplay model:** Is a 2D gameplay plane under the fixed perspective/isometric camera sufficient, or does playtesting justify a true isometric coordinate system?
-2. **Yeti pacing:** Does the Yeti arrive after a fixed time/distance, or is it present from the beginning at a safe distance?
 
 ### P1 — Resolve during prototype
 3. Should the Yeti's catch-up rate respond to player performance?
@@ -45,10 +45,10 @@ This log distinguishes confirmed direction from proposals that still require use
 7. What minimum browser/device performance target should be adopted?
 
 ### P2 — Post-MVP
-9. Are alternate characters, cosmetics, or mountain themes desirable?
-10. Is an online leaderboard worth the backend and moderation/abuse-prevention cost?
-11. Are daily challenges or seeded runs part of the long-term vision?
+8. Are alternate characters, cosmetics, or mountain themes desirable?
+9. Is an online leaderboard worth the backend and moderation/abuse-prevention cost?
+10. Are daily challenges or seeded runs part of the long-term vision?
 
 ## Decision process
 
-Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction, MVP asset pipeline, controls, and collision model are confirmed; do not reopen illustration 2D or real-time browser 3D as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
+Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction, MVP asset pipeline, controls, collision model, and Yeti pacing are confirmed; do not reopen illustration 2D or real-time browser 3D as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
