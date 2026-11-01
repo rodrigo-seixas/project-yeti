@@ -1,0 +1,92 @@
+# PROJECT YETI — Core Mechanics
+
+- **Status:** Proposal for GDD validation
+- **Version:** 0.1
+
+This document expands the proposed core loop. Values are intentionally qualitative until a playable prototype provides evidence.
+
+## 1. Player movement
+
+- The skier moves downhill automatically.
+- The player steers horizontally using left/right keyboard input.
+- Steering should feel immediate but have enough easing to communicate skiing rather than cursor movement.
+- Movement is constrained to the playable course; boundaries must be communicated visually.
+- Any braking, jumping, or trick system is deferred until the basic steering loop feels good.
+
+## 2. Camera and perceived speed
+
+- Keep the skier in a stable lower-middle gameplay region.
+- Scroll terrain and scenery toward the player to imply downhill movement.
+- Separate gameplay-relevant objects from decorative scenery.
+- Use parallax sparingly; it must not imply incorrect collision positions.
+
+## 3. Obstacles
+
+Initial candidates:
+- Trees: fixed, high-contrast obstacles.
+- Rocks: lower, broader silhouettes.
+- Snow mounds: terrain hazards that may slow or interrupt the skier.
+
+For each obstacle, define visual bounds, collision bounds, spawn weight, and impact result. Decorative foliage should not unexpectedly collide.
+
+## 4. Collision response
+
+A collision should be legible and consequential. Proposed baseline: brief hit feedback and loss of momentum or increased Yeti pressure. Avoid chaining multiple penalties from one overlap. Exact response remains an open tuning decision.
+
+## 5. Yeti pursuit state machine
+
+| State | Intent | Candidate transition |
+|---|---|---|
+| Distant | Establish a looming threat | Triggered by elapsed time or run distance |
+| Approaching | Close the gap and signal danger | Enters pursuit range |
+| Pursuing | Maintain pressure behind skier | Gap reaches attack threshold |
+| Attack | Capture attempt / final warning | Contact or successful escape |
+| Caught | End the run | Game-over sequence completes |
+
+The MVP may simplify this to Distant → Pursuing → Caught if the additional states do not improve readability.
+
+## 6. Pursuit fairness
+
+- Give the player readable feedback as the Yeti gets closer.
+- Do not allow unavoidable capture immediately after a valid start.
+- Test whether good steering can meaningfully delay capture.
+- Make collisions and route choices matter without making the Yeti's speed feel arbitrary.
+- Prefer a small deterministic rule set over complex black-box behavior.
+
+## 7. Scoring
+
+Primary score candidate: distance survived.
+
+Potential secondary scoring is deferred:
+- Near misses.
+- Clean turns through obstacle clusters.
+- Sustained speed.
+
+The HUD should present one dominant score metric during MVP.
+
+## 8. Difficulty
+
+Potential drivers:
+- Base downhill speed.
+- Obstacle spawn density.
+- Pattern complexity.
+- Yeti catch-up rate.
+
+Tune one dimension at a time. Use controlled seeds or repeatable patterns during testing when possible.
+
+## 9. Session lifecycle
+
+1. Ready/start.
+2. Active run.
+3. Pause (optional for MVP).
+4. Collision feedback (when relevant).
+5. Yeti capture.
+6. Results.
+7. Restart.
+
+## 10. Prototype questions
+
+- Does direct horizontal steering feel right, or should the skier have inertia?
+- Should the Yeti appear after a fixed delay, at a distance milestone, or adapt to player performance?
+- Does a collision slow the skier, create a brief stun, or simply increase pursuit pressure?
+- Is the game better with one-hit capture at Yeti contact, or a short final escape window?
