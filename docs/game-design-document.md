@@ -1,6 +1,6 @@
 # PROJECT YETI — Game Design Document
 
-- **Document status:** Draft 0.3
+- **Document status:** Draft 0.4
 - **Production phase:** Pre-production
 - **Working title:** PROJECT YETI
 - **Genre:** Arcade / endless descent / survival
@@ -63,7 +63,7 @@ The player controls one original skier character.
 
 ### Proposed MVP behavior
 - Automatic downhill movement.
-- Responsive left/right steering.
+- **Confirmed controls:** direct left/right keyboard steering, with no momentum or inertia in the MVP.
 - Clear visual feedback for turns and collisions.
 - Temporary recovery or hit response only if it improves the core feel and remains easy to understand.
 
@@ -290,3 +290,4 @@ See `decisions-and-open-questions.md`. Do not silently treat proposed values as 
 - **0.1:** Initial draft created from the agreed project direction. No implementation has started.
 - **0.2:** Confirmed visual direction A: Low Poly 3D models rendered through a perspective/isometric camera. Recommended pre-rendered sprites for the Phaser MVP; real-time browser 3D remains open.
 - **0.3:** Confirmed the MVP asset pipeline: pre-rendered 2D sprites/sprite sheets generated from the Low Poly 3D models. Real-time browser 3D is out of scope for the MVP.
+- **0.4:** Confirmed direct left/right keyboard steering without momentum or inertia for the MVP.
