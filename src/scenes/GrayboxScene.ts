@@ -7,6 +7,15 @@ const SLOPE_BOTTOM_WIDTH = 900;
 const SKIER_Y = 400;
 const SKIER_SPEED = 420;
 const DOWNHILL_SPEED = 245;
+const SLOWDOWN_DURATION = 850;
+
+type ObstacleKind = 'tree' | 'rock' | 'mound';
+
+interface Obstacle {
+  kind: ObstacleKind;
+  display: Phaser.GameObjects.Shape;
+  radius: number;
+}
 
 export class GrayboxScene extends Phaser.Scene {
   private skier!: Phaser.GameObjects.Polygon;
@@ -14,6 +23,11 @@ export class GrayboxScene extends Phaser.Scene {
   private distanceLabel!: Phaser.GameObjects.Text;
   private distance = 0;
   private snowLines: Phaser.GameObjects.Line[] = [];
+  private obstacles: Obstacle[] = [];
+  private obstacleTimer!: Phaser.Time.TimerEvent;
+  private isRunning = true;
+  private slowedUntil = 0;
+  private statusLabel!: Phaser.GameObjects.Text;
 
   constructor() {
     super('graybox');
@@ -33,17 +47,31 @@ export class GrayboxScene extends Phaser.Scene {
     this.add.text(28, 58, '←  →  para esquiar', {
       color: '#476b7d', fontFamily: 'monospace', fontSize: '16px',
     });
+    this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
+      color: '#8d3d2d', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
+    }).setOrigin(1, 0);
+    this.obstacleTimer = this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
   }
 
-  update(_: number, delta: number): void {
+  update(time: number, delta: number): void {
+    if (!this.isRunning) {
+      if (Phaser.Input.Keyboard.JustDown(this.cursors.space)) this.scene.restart();
+      return;
+    }
+
     const step = delta / 1000;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
-    this.skier.x = Phaser.Math.Clamp(this.skier.x + direction * SKIER_SPEED * step, this.slopeLeftAt(SKIER_Y, 20), this.slopeRightAt(SKIER_Y, 20));
+    const isSlowed = time < this.slowedUntil;
+    const speedMultiplier = isSlowed ? 0.48 : 1;
+    this.skier.x = Phaser.Math.Clamp(this.skier.x + direction * SKIER_SPEED * speedMultiplier * step, this.slopeLeftAt(SKIER_Y, 20), this.slopeRightAt(SKIER_Y, 20));
     this.skier.rotation = direction * 0.18;
 
-    this.distance += DOWNHILL_SPEED * step;
+    const downhillAmount = DOWNHILL_SPEED * speedMultiplier * step;
+    this.distance += downhillAmount;
     this.distanceLabel.setText(`DISTÂNCIA ${Math.floor(this.distance)} m`);
-    this.moveSnowLines(DOWNHILL_SPEED * step);
+    this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
+    this.moveSnowLines(downhillAmount);
+    this.moveObstacles(downhillAmount, time);
   }
 
   private drawSlope(): void {
@@ -74,6 +102,57 @@ export class GrayboxScene extends Phaser.Scene {
       line.setData('y', y > GAME_HEIGHT + 30 ? -30 : y);
       this.positionSnowLine(line);
     }
+  }
+
+  private spawnObstacle(): void {
+    if (!this.isRunning) return;
+
+    const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
+    const y = -50;
+    const x = Phaser.Math.Between(this.slopeLeftAt(y, 38), this.slopeRightAt(y, 38));
+    const display = this.createObstacleDisplay(kind, x, y);
+    const radius = kind === 'tree' ? 22 : kind === 'rock' ? 20 : 30;
+    this.obstacles.push({ kind, display, radius });
+  }
+
+  private createObstacleDisplay(kind: ObstacleKind, x: number, y: number): Phaser.GameObjects.Shape {
+    if (kind === 'tree') {
+      return this.add.triangle(x, y, 0, 32, 20, -28, 40, 32, 0x315d54).setStrokeStyle(3, 0x193f3a);
+    }
+    if (kind === 'rock') {
+      return this.add.circle(x, y, 21, 0x697783).setScale(1.25, 0.7).setStrokeStyle(3, 0x40505d);
+    }
+    return this.add.ellipse(x, y, 62, 26, 0xb2d1df).setStrokeStyle(3, 0x719bac);
+  }
+
+  private moveObstacles(amount: number, time: number): void {
+    for (const obstacle of this.obstacles) obstacle.display.y += amount;
+
+    this.obstacles = this.obstacles.filter((obstacle) => {
+      if (obstacle.display.y > GAME_HEIGHT + 60) {
+        obstacle.display.destroy();
+        return false;
+      }
+
+      const isColliding = Phaser.Math.Distance.Between(this.skier.x, this.skier.y, obstacle.display.x, obstacle.display.y) < obstacle.radius + 15;
+      if (!isColliding) return true;
+
+      if (obstacle.kind === 'mound') {
+        this.slowedUntil = Math.max(this.slowedUntil, time + SLOWDOWN_DURATION);
+        obstacle.display.destroy();
+        return false;
+      }
+
+      this.endRun('COLISÃO!  ESPAÇO PARA RECOMEÇAR');
+      return true;
+    });
+  }
+
+  private endRun(message: string): void {
+    this.isRunning = false;
+    this.obstacleTimer.paused = true;
+    this.statusLabel.setText(message).setFontSize(18).setColor('#8d3d2d');
+    this.skier.setFillStyle(0x6e7880);
   }
 
   private positionSnowLine(line: Phaser.GameObjects.Line): void {
