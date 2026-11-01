@@ -8,7 +8,7 @@ This log distinguishes confirmed direction from proposals that still require use
 |---|---|
 | Project concept | Modern spiritual successor to a classic skiing pursuit arcade game |
 | Working title | PROJECT YETI |
-| Visual direction | 2.5D isometric |
+| Visual direction | **Confirmed — Direction A:** Low Poly 3D models rendered through a perspective/isometric camera |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -22,7 +22,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | Language | TypeScript | Maintainability and type safety |
 | Build tooling | Vite | Lightweight development and build workflow |
 | Hosting | Vercel | Static web deployment option |
-| Camera model | 2D gameplay plane with isometric art | Lower implementation complexity |
+| Camera model | 2D gameplay/collision plane beneath a perspective/isometric presentation | Lower implementation complexity |
 | Game mode | Endless survival | Closest fit to the simple arcade loop |
 | Score | Distance survived | Clear and easy-to-understand MVP metric |
 | Controls | Keyboard left/right | Simplest desktop-first control scheme |
@@ -32,8 +32,8 @@ This log distinguishes confirmed direction from proposals that still require use
 ## Open questions, prioritized
 
 ### P0 — Resolve before implementation
-1. **Projection:** Should the game use a true isometric coordinate system or a 2D gameplay plane with isometric-rendered assets?
-2. **Visual production style:** Low-poly 3D rendered to 2D images, or illustrated isometric 2D artwork?
+1. **Asset rendering pipeline:** Should the confirmed low-poly 3D assets be pre-rendered to 2D sprites/sprite sheets, or rendered in real time in the browser? **MVP recommendation:** pre-rendered sprites/sprite sheets in Phaser, because this preserves the 3D look with lower rendering and performance risk.
+2. **Projection/gameplay model:** Is a 2D gameplay plane under the fixed perspective/isometric camera sufficient, or does playtesting justify a true isometric coordinate system?
 3. **Controls:** Direct left/right steering, or steering with momentum/inertia?
 4. **Failure model:** Does any collision cause a penalty, or should only some obstacles be immediately fatal?
 5. **Yeti pacing:** Does the Yeti arrive after a fixed time/distance, or is it present from the beginning at a safe distance?
@@ -52,4 +52,4 @@ This log distinguishes confirmed direction from proposals that still require use
 
 ## Decision process
 
-Resolve P0 questions in conversation and update the GDD and this log. Do not silently convert a proposal into a confirmed decision.
+Resolve P0 questions in conversation and update the GDD and this log. The visual-production decision is confirmed; do not reopen it as an illustration-2D alternative. Do not silently convert a proposal into a confirmed decision.
