@@ -1,6 +1,6 @@
 # PROJECT YETI — Game Design Document
 
-- **Document status:** Draft 0.2
+- **Document status:** Draft 0.3
 - **Production phase:** Pre-production
 - **Working title:** PROJECT YETI
 - **Genre:** Arcade / endless descent / survival
@@ -55,7 +55,7 @@ No age, monetization, or market-size assumptions are fixed in this draft.
 
 The camera should keep the player in a stable, readable region of the screen while terrain and scenery move to communicate forward motion. The projection must not compromise collision readability or make steering feel unintuitive.
 
-The low-poly 3D models will use a consistent camera angle and lighting. For the MVP, the recommended pipeline is to render those models into 2D sprites/sprite sheets and use a 2D gameplay plane in Phaser. This preserves the selected 3D appearance while keeping controls, collision, asset loading, and browser performance within a practical MVP scope. Whether to use those pre-rendered sprites or real-time 3D rendering in the browser remains an open implementation decision; real-time 3D should be evaluated after the core loop is validated.
+The low-poly 3D models will use a consistent camera angle and lighting. **Confirmed MVP pipeline:** render those models offline into 2D sprites/sprite sheets and use a 2D gameplay plane in Phaser. This preserves the selected 3D appearance while keeping controls, collision, asset loading, and browser performance within a practical MVP scope. Real-time 3D rendering in the browser is out of scope for the MVP and may be evaluated only after the core loop is validated.
 
 ## 7. Player character
 
@@ -167,7 +167,7 @@ No progression system beyond local best score is required for the first playable
 
 The game will use original stylized low-poly 3D models rendered from a consistent perspective/isometric camera. This decision removes illustration 2D as a visual-production alternative. The treatment includes readable chunky silhouettes, soft snow lighting, evergreen forests, atmospheric depth, and expressive original characters. A restrained winter palette should maintain contrast between the player, obstacles, and pursuer.
 
-For the Phaser MVP, pre-rendering these 3D models to 2D sprites/sprite sheets is recommended. It is the most viable path to the selected look without adding a real-time 3D rendering pipeline. The final choice between pre-rendered 3D assets and real-time 3D rendering remains open.
+For the Phaser MVP, the confirmed pipeline is to pre-render these 3D models to 2D sprites/sprite sheets. This is the selected path to the visual target without adding a real-time 3D rendering pipeline.
 
 Detailed references, palette, scale, animation requirements, and asset pipeline are documented in `visual-guidelines.md`.
 
@@ -289,3 +289,4 @@ See `decisions-and-open-questions.md`. Do not silently treat proposed values as 
 
 - **0.1:** Initial draft created from the agreed project direction. No implementation has started.
 - **0.2:** Confirmed visual direction A: Low Poly 3D models rendered through a perspective/isometric camera. Recommended pre-rendered sprites for the Phaser MVP; real-time browser 3D remains open.
+- **0.3:** Confirmed the MVP asset pipeline: pre-rendered 2D sprites/sprite sheets generated from the Low Poly 3D models. Real-time browser 3D is out of scope for the MVP.
