@@ -13,6 +13,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP controls | **Confirmed:** direct left/right keyboard steering with no momentum or inertia |
 | MVP collision model | **Confirmed:** trees and rocks end the run; snow mounds cause a brief slowdown |
 | MVP Yeti pacing | **Confirmed:** a short safe opening distance, then progressively increasing pursuit pressure |
+| MVP gameplay model | **Confirmed:** 2D movement and collision plane beneath the fixed perspective/isometric camera; no true isometric coordinate system |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -26,7 +27,6 @@ This log distinguishes confirmed direction from proposals that still require use
 | Language | TypeScript | Maintainability and type safety |
 | Build tooling | Vite | Lightweight development and build workflow |
 | Hosting | Vercel | Static web deployment option |
-| Camera model | 2D gameplay/collision plane beneath a perspective/isometric presentation | Lower implementation complexity |
 | Game mode | Endless survival | Closest fit to the simple arcade loop |
 | Score | Distance survived | Clear and easy-to-understand MVP metric |
 | Persistence | Browser local storage | Avoids backend in first release |
@@ -35,20 +35,21 @@ This log distinguishes confirmed direction from proposals that still require use
 ## Open questions, prioritized
 
 ### P0 — Resolve before implementation
-1. **Projection/gameplay model:** Is a 2D gameplay plane under the fixed perspective/isometric camera sufficient, or does playtesting justify a true isometric coordinate system?
+
+No P0 decisions remain. The design is ready for the graybox prototype.
 
 ### P1 — Resolve during prototype
-3. Should the Yeti's catch-up rate respond to player performance?
-4. Should a player be able to briefly escape once the Yeti reaches attack range?
-5. Which three obstacle types give the clearest gameplay variety?
-6. Should the initial release support touch input?
-7. What minimum browser/device performance target should be adopted?
+1. Should the Yeti's catch-up rate respond to player performance?
+2. Should a player be able to briefly escape once the Yeti reaches attack range?
+3. Which three obstacle types give the clearest gameplay variety?
+4. Should the initial release support touch input?
+5. What minimum browser/device performance target should be adopted?
 
 ### P2 — Post-MVP
-8. Are alternate characters, cosmetics, or mountain themes desirable?
-9. Is an online leaderboard worth the backend and moderation/abuse-prevention cost?
-10. Are daily challenges or seeded runs part of the long-term vision?
+6. Are alternate characters, cosmetics, or mountain themes desirable?
+7. Is an online leaderboard worth the backend and moderation/abuse-prevention cost?
+8. Are daily challenges or seeded runs part of the long-term vision?
 
 ## Decision process
 
-Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction, MVP asset pipeline, controls, collision model, and Yeti pacing are confirmed; do not reopen illustration 2D or real-time browser 3D as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
+Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction, MVP asset pipeline, controls, collision model, Yeti pacing, and 2D gameplay model are confirmed; do not reopen illustration 2D, real-time browser 3D, or a true isometric coordinate system as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
