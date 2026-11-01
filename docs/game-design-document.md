@@ -1,6 +1,6 @@
 # PROJECT YETI — Game Design Document
 
-- **Document status:** Draft 0.1
+- **Document status:** Draft 0.2
 - **Production phase:** Pre-production
 - **Working title:** PROJECT YETI
 - **Genre:** Arcade / endless descent / survival
@@ -51,11 +51,11 @@ No age, monetization, or market-size assumptions are fixed in this draft.
 
 ## 6. Camera, world, and movement model
 
-**Proposed direction:** isometric-looking 2.5D presentation with a controlled camera and a continuous downhill world.
+**Confirmed direction:** a low-poly 3D visual presentation, shown through a controlled perspective/isometric camera and a continuous downhill world.
 
 The camera should keep the player in a stable, readable region of the screen while terrain and scenery move to communicate forward motion. The projection must not compromise collision readability or make steering feel unintuitive.
 
-Important implementation/design choice to validate: whether the game uses a true isometric world coordinate system or a 2D gameplay plane with isometric-rendered art. The MVP should favor the simplest approach that delivers the desired look and responsive controls.
+The low-poly 3D models will use a consistent camera angle and lighting. For the MVP, the recommended pipeline is to render those models into 2D sprites/sprite sheets and use a 2D gameplay plane in Phaser. This preserves the selected 3D appearance while keeping controls, collision, asset loading, and browser performance within a practical MVP scope. Whether to use those pre-rendered sprites or real-time 3D rendering in the browser remains an open implementation decision; real-time 3D should be evaluated after the core loop is validated.
 
 ## 7. Player character
 
@@ -163,11 +163,11 @@ No progression system beyond local best score is required for the first playable
 
 ## 13. Art direction
 
-**Selected direction:** 2.5D isometric.
+**Confirmed direction: A — Low Poly 3D.**
 
-**Proposed treatment:** stylized low-poly environments, readable chunky silhouettes, soft snow lighting, evergreen forests, atmospheric depth, and expressive original characters. A restrained winter palette should maintain contrast between the player, obstacles, and pursuer.
+The game will use original stylized low-poly 3D models rendered from a consistent perspective/isometric camera. This decision removes illustration 2D as a visual-production alternative. The treatment includes readable chunky silhouettes, soft snow lighting, evergreen forests, atmospheric depth, and expressive original characters. A restrained winter palette should maintain contrast between the player, obstacles, and pursuer.
 
-The visual target should feel polished and contemporary while remaining feasible for a small project.
+For the Phaser MVP, pre-rendering these 3D models to 2D sprites/sprite sheets is recommended. It is the most viable path to the selected look without adding a real-time 3D rendering pipeline. The final choice between pre-rendered 3D assets and real-time 3D rendering remains open.
 
 Detailed references, palette, scale, animation requirements, and asset pipeline are documented in `visual-guidelines.md`.
 
@@ -203,7 +203,7 @@ The MVP is a complete, playable browser experience that proves the central skiin
 - Start screen and basic instructions.
 - One controllable skier.
 - Automatic downhill movement.
-- Isometric-styled scrolling environment.
+- Low-poly 3D-styled scrolling environment, presented through a perspective/isometric camera.
 - At least three obstacle types, subject to asset feasibility.
 - Collision detection and understandable collision response.
 - Yeti appearance and pursuit with a small state machine.
@@ -257,7 +257,7 @@ Performance targets (frame rate, load time, supported browser versions) must be 
 
 | Risk | Mitigation |
 |---|---|
-| Isometric art makes collision judgment unclear | Use generous readable hitboxes and test with placeholder shapes early |
+| Perspective/isometric low-poly visuals make collision judgment unclear | Use generous readable hitboxes and test with placeholder shapes early |
 | Pursuit feels unfair | Make distance and threat cues visible; tune using repeatable test runs |
 | Procedural terrain creates impossible patterns | Add spawn constraints and minimum reaction-time rules |
 | Asset production becomes a bottleneck | Limit MVP asset count; establish reusable style and scale rules |
@@ -288,3 +288,4 @@ See `decisions-and-open-questions.md`. Do not silently treat proposed values as 
 ## 23. Change log
 
 - **0.1:** Initial draft created from the agreed project direction. No implementation has started.
+- **0.2:** Confirmed visual direction A: Low Poly 3D models rendered through a perspective/isometric camera. Recommended pre-rendered sprites for the Phaser MVP; real-time browser 3D remains open.
