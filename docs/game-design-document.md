@@ -1,6 +1,6 @@
 # PROJECT YETI — Game Design Document
 
-- **Document status:** Draft 0.4
+- **Document status:** Draft 0.5
 - **Production phase:** Pre-production
 - **Working title:** PROJECT YETI
 - **Genre:** Arcade / endless descent / survival
@@ -101,6 +101,10 @@ Exact timing, movement rules, catch distance, and escape opportunities are to be
 - Pine trees.
 - Snow-covered rocks.
 - Snow mounds or uneven patches.
+
+**Confirmed MVP collision model:**
+- Pine trees and snow-covered rocks are fatal obstacles: a collision ends the run.
+- Snow mounds or uneven patches are non-fatal: a collision causes a brief, clearly communicated slowdown.
 
 Each obstacle needs:
 - A distinct silhouette and visual contrast.
@@ -205,7 +209,7 @@ The MVP is a complete, playable browser experience that proves the central skiin
 - Automatic downhill movement.
 - Low-poly 3D-styled scrolling environment, presented through a perspective/isometric camera.
 - At least three obstacle types, subject to asset feasibility.
-- Collision detection and understandable collision response.
+- Collision detection: trees and rocks end the run; snow mounds briefly slow the skier.
 - Yeti appearance and pursuit with a small state machine.
 - Capture and game-over flow.
 - Distance-based score.
@@ -291,3 +295,4 @@ See `decisions-and-open-questions.md`. Do not silently treat proposed values as 
 - **0.2:** Confirmed visual direction A: Low Poly 3D models rendered through a perspective/isometric camera. Recommended pre-rendered sprites for the Phaser MVP; real-time browser 3D remains open.
 - **0.3:** Confirmed the MVP asset pipeline: pre-rendered 2D sprites/sprite sheets generated from the Low Poly 3D models. Real-time browser 3D is out of scope for the MVP.
 - **0.4:** Confirmed direct left/right keyboard steering without momentum or inertia for the MVP.
+- **0.5:** Confirmed collision model: trees and rocks end the run; snow mounds cause a brief slowdown.
