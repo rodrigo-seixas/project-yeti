@@ -8,6 +8,9 @@ const SKIER_Y = 400;
 const SKIER_SPEED = 420;
 const DOWNHILL_SPEED = 245;
 const SLOWDOWN_DURATION = 850;
+const SAFE_DISTANCE_DURATION = 7_000;
+
+type YetiState = 'distant' | 'approaching' | 'pursuing';
 
 type ObstacleKind = 'tree' | 'rock' | 'mound';
 
@@ -28,6 +31,10 @@ export class GrayboxScene extends Phaser.Scene {
   private isRunning = true;
   private slowedUntil = 0;
   private statusLabel!: Phaser.GameObjects.Text;
+  private chaseLabel!: Phaser.GameObjects.Text;
+  private yeti!: Phaser.GameObjects.Rectangle;
+  private yetiState: YetiState = 'distant';
+  private runStartedAt = 0;
 
   constructor() {
     super('graybox');
@@ -50,6 +57,12 @@ export class GrayboxScene extends Phaser.Scene {
     this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
       color: '#8d3d2d', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
     }).setOrigin(1, 0);
+    this.chaseLabel = this.add.text(GAME_WIDTH - 28, 58, 'YETI DISTANTE', {
+      color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
+    }).setOrigin(1, 0);
+    this.yeti = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT + 46, 64, 72, 0x59636d).setStrokeStyle(4, 0x28343d);
+    this.yeti.setVisible(false);
+    this.runStartedAt = this.time.now;
     this.obstacleTimer = this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
   }
 
@@ -72,6 +85,8 @@ export class GrayboxScene extends Phaser.Scene {
     this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
     this.moveSnowLines(downhillAmount);
     this.moveObstacles(downhillAmount, time);
+    if (!this.isRunning) return;
+    this.updateYeti(time, step);
   }
 
   private drawSlope(): void {
@@ -153,6 +168,29 @@ export class GrayboxScene extends Phaser.Scene {
     this.obstacleTimer.paused = true;
     this.statusLabel.setText(message).setFontSize(18).setColor('#8d3d2d');
     this.skier.setFillStyle(0x6e7880);
+  }
+
+  private updateYeti(time: number, step: number): void {
+    const elapsed = time - this.runStartedAt;
+    if (elapsed < SAFE_DISTANCE_DURATION) return;
+
+    this.yeti.setVisible(true);
+    const pursuitElapsed = elapsed - SAFE_DISTANCE_DURATION;
+    const approachSpeed = 17 + Math.min(pursuitElapsed / 1_000, 18) * 1.8;
+    this.yeti.y -= approachSpeed * step;
+    this.yeti.x = Phaser.Math.Linear(this.yeti.x, this.skier.x, Math.min(step * 1.8, 1));
+
+    if (this.yeti.y > SKIER_Y + 108) {
+      this.yetiState = 'approaching';
+      this.chaseLabel.setText('YETI APROXIMANDO');
+    } else {
+      this.yetiState = 'pursuing';
+      this.chaseLabel.setText('YETI EM PERSEGUIÇÃO').setColor('#8d3d2d');
+    }
+
+    if (this.yetiState === 'pursuing' && Phaser.Math.Distance.Between(this.skier.x, this.skier.y, this.yeti.x, this.yeti.y) < 47) {
+      this.endRun('O YETI PEGOU VOCÊ  •  ESPAÇO PARA RECOMEÇAR');
+    }
   }
 
   private positionSnowLine(line: Phaser.GameObjects.Line): void {
