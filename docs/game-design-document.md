@@ -1,6 +1,6 @@
 # PROJECT YETI — Game Design Document
 
-- **Document status:** Draft 0.6
+- **Document status:** Draft 0.7
 - **Production phase:** Pre-production
 - **Working title:** PROJECT YETI
 - **Genre:** Arcade / endless descent / survival
@@ -55,7 +55,7 @@ No age, monetization, or market-size assumptions are fixed in this draft.
 
 The camera should keep the player in a stable, readable region of the screen while terrain and scenery move to communicate forward motion. The projection must not compromise collision readability or make steering feel unintuitive.
 
-The low-poly 3D models will use a consistent camera angle and lighting. **Confirmed MVP pipeline:** render those models offline into 2D sprites/sprite sheets and use a 2D gameplay plane in Phaser. This preserves the selected 3D appearance while keeping controls, collision, asset loading, and browser performance within a practical MVP scope. Real-time 3D rendering in the browser is out of scope for the MVP and may be evaluated only after the core loop is validated.
+The low-poly 3D models will use a consistent camera angle and lighting. **Confirmed MVP pipeline:** render those models offline into 2D sprites/sprite sheets and use a 2D gameplay plane in Phaser. Movement, collision, and world placement use this 2D plane beneath the fixed perspective/isometric presentation; a true isometric coordinate system is out of scope for the MVP. This preserves the selected 3D appearance while keeping controls, collision, asset loading, and browser performance within a practical MVP scope. Real-time 3D rendering in the browser is out of scope for the MVP and may be evaluated only after the core loop is validated.
 
 ## 7. Player character
 
@@ -299,3 +299,4 @@ See `decisions-and-open-questions.md`. Do not silently treat proposed values as 
 - **0.4:** Confirmed direct left/right keyboard steering without momentum or inertia for the MVP.
 - **0.5:** Confirmed collision model: trees and rocks end the run; snow mounds cause a brief slowdown.
 - **0.6:** Confirmed Yeti pacing: a short safe opening distance, followed by progressively increasing pursuit pressure.
+- **0.7:** Confirmed the 2D gameplay and collision plane beneath the fixed perspective/isometric camera; a true isometric coordinate system is out of scope for the MVP.
