@@ -1,6 +1,6 @@
 # PROJECT YETI — Game Design Document
 
-- **Document status:** Draft 0.5
+- **Document status:** Draft 0.6
 - **Production phase:** Pre-production
 - **Working title:** PROJECT YETI
 - **Genre:** Arcade / endless descent / survival
@@ -85,11 +85,13 @@ The Yeti is the signature threat and the emotional center of the game.
 - Make the chase feel dynamic while remaining deterministic enough to learn and balance.
 - Use original character design, animation, audio, and effects.
 
-### Proposed MVP behavior model
+### Confirmed MVP behavior model
+The run begins with a short safe distance before the Yeti becomes a direct threat. After that opening window, the Yeti appears behind the player and applies progressively increasing pressure as the run continues.
+
 A small state machine:
-1. **Dormant / distant:** not yet a direct threat.
+1. **Dormant / distant:** preserves the initial safe distance.
 2. **Approaching:** appears behind the player and begins closing distance.
-3. **Pursuing:** adjusts its pressure based on time, distance, or run progression.
+3. **Pursuing:** progressively increases pressure based on run progression.
 4. **Attack window:** becomes close enough to threaten capture.
 5. **Caught:** triggers the end-of-run sequence.
 
@@ -296,3 +298,4 @@ See `decisions-and-open-questions.md`. Do not silently treat proposed values as 
 - **0.3:** Confirmed the MVP asset pipeline: pre-rendered 2D sprites/sprite sheets generated from the Low Poly 3D models. Real-time browser 3D is out of scope for the MVP.
 - **0.4:** Confirmed direct left/right keyboard steering without momentum or inertia for the MVP.
 - **0.5:** Confirmed collision model: trees and rocks end the run; snow mounds cause a brief slowdown.
+- **0.6:** Confirmed Yeti pacing: a short safe opening distance, followed by progressively increasing pursuit pressure.
