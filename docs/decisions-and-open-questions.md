@@ -11,6 +11,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | Visual direction | **Confirmed — Direction A:** Low Poly 3D models rendered through a perspective/isometric camera |
 | MVP asset pipeline | **Confirmed:** pre-render the Low Poly 3D models into 2D sprites/sprite sheets for Phaser; real-time browser 3D is out of scope for the MVP |
 | MVP controls | **Confirmed:** direct left/right keyboard steering with no momentum or inertia |
+| MVP collision model | **Confirmed:** trees and rocks end the run; snow mounds cause a brief slowdown |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -34,15 +35,14 @@ This log distinguishes confirmed direction from proposals that still require use
 
 ### P0 — Resolve before implementation
 1. **Projection/gameplay model:** Is a 2D gameplay plane under the fixed perspective/isometric camera sufficient, or does playtesting justify a true isometric coordinate system?
-2. **Failure model:** Does any collision cause a penalty, or should only some obstacles be immediately fatal?
-3. **Yeti pacing:** Does the Yeti arrive after a fixed time/distance, or is it present from the beginning at a safe distance?
+2. **Yeti pacing:** Does the Yeti arrive after a fixed time/distance, or is it present from the beginning at a safe distance?
 
 ### P1 — Resolve during prototype
-4. Should the Yeti's catch-up rate respond to player performance?
-7. Should a player be able to briefly escape once the Yeti reaches attack range?
-6. Which three obstacle types give the clearest gameplay variety?
-7. Should the initial release support touch input?
-8. What minimum browser/device performance target should be adopted?
+3. Should the Yeti's catch-up rate respond to player performance?
+4. Should a player be able to briefly escape once the Yeti reaches attack range?
+5. Which three obstacle types give the clearest gameplay variety?
+6. Should the initial release support touch input?
+7. What minimum browser/device performance target should be adopted?
 
 ### P2 — Post-MVP
 9. Are alternate characters, cosmetics, or mountain themes desirable?
@@ -51,4 +51,4 @@ This log distinguishes confirmed direction from proposals that still require use
 
 ## Decision process
 
-Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction and MVP asset pipeline are confirmed; do not reopen illustration 2D or real-time browser 3D as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
+Resolve P0 questions in conversation and update the GDD and this log. The visual-production direction, MVP asset pipeline, controls, and collision model are confirmed; do not reopen illustration 2D or real-time browser 3D as MVP alternatives. Do not silently convert a proposal into a confirmed decision.
