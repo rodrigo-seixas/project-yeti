@@ -1,11 +1,13 @@
 # PROJECT YETI — Visual and Audio Guidelines
 
-- **Status:** Initial direction; references and production specs pending
-- **Version:** 0.1
+- **Status:** Visual direction confirmed; references and production specs pending
+- **Version:** 0.2
 
 ## 1. Art direction
 
-Selected direction: **2.5D isometric**.
+**Confirmed direction: A — Low Poly 3D.**
+
+The game will use original three-dimensional low-poly models, rendered from a fixed perspective/isometric camera. This is not illustrated 2D artwork. The visual language should preserve the clarity and charm of an isometric arcade game while gaining depth, lighting, and silhouette from 3D models.
 
 Target mood:
 - Playful danger.
@@ -13,11 +15,17 @@ Target mood:
 - Contemporary indie-game polish.
 - Strong readability at browser gameplay scale.
 
-## 2. Rendering approach to validate
+## 2. Camera and rendering approach
 
-Preferred production-efficient approach: a 2D gameplay plane with carefully authored isometric/three-quarter assets, unless a true isometric coordinate system proves necessary.
+The camera uses a consistent perspective/isometric angle across the mountain, skier, Yeti, obstacles, and scenery. Gameplay collision geometry remains independent of decorative visual detail.
 
-The player, obstacles, and pursuer must share a consistent projection and scale. Gameplay collision geometry must remain independent of decorative visual detail.
+**Open technical decision:** choose between:
+1. Rendering the low-poly 3D assets offline into 2D sprites/sprite sheets for use in Phaser; or
+2. Rendering the 3D models in real time in the browser.
+
+**MVP recommendation:** render the 3D models into 2D sprites. Phaser is a strong fit for this approach, and it delivers the confirmed low-poly perspective/isometric look with a smaller rendering and performance scope. Real-time 3D can be reconsidered after the core loop is validated.
+
+The gameplay world may still use a 2D movement/collision plane beneath the rendered perspective. A true isometric coordinate system is not required unless prototype playtesting demonstrates a clear benefit.
 
 ## 3. Environment
 
@@ -33,13 +41,13 @@ Avoid excessive decoration in the playable lane.
 ## 4. Characters
 
 ### Skier
-- Original silhouette and outfit.
+- Original low-poly 3D model and outfit.
 - Bright enough to remain visible against snow.
 - Readable lean/turn poses.
 - Compact animation set for MVP.
 
 ### Yeti
-- Original creature design; do not reproduce the SkiFree creature sprite.
+- Original low-poly 3D creature design; do not reproduce the SkiFree creature sprite.
 - Large, recognizable silhouette.
 - Expressive pursuit and capture poses.
 - Clear distance/threat feedback.
@@ -84,7 +92,7 @@ All audio must be original or properly licensed. Avoid using recognizable SkiFre
 
 ## 9. Asset production rules
 
-- Keep a source file for editable artwork where practical.
+- Keep editable source files for the 3D models, materials, and renders where practical.
 - Use consistent scale, camera angle, lighting, and shadow direction.
 - Name assets by role, not by temporary prompt wording.
 - Track provenance and license for every external asset.
@@ -92,8 +100,7 @@ All audio must be original or properly licensed. Avoid using recognizable SkiFre
 
 ## 10. Open visual decisions
 
-- True isometric world vs. 2D plane with isometric art.
-- Low-poly 3D rendered to 2D vs. hand-painted/isometric illustration.
+- Asset delivery for the MVP: pre-rendered 2D sprites from 3D models, or real-time 3D rendering in the browser.
 - Camera angle and target playfield dimensions.
 - Character scale relative to trees and rocks.
 - Exact color palette and typography.
