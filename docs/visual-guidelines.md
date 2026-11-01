@@ -1,7 +1,7 @@
 # PROJECT YETI — Visual and Audio Guidelines
 
-- **Status:** Visual direction confirmed; references and production specs pending
-- **Version:** 0.2
+- **Status:** Visual direction and MVP asset pipeline confirmed; references and production specs pending
+- **Version:** 0.3
 
 ## 1. Art direction
 
@@ -19,11 +19,9 @@ Target mood:
 
 The camera uses a consistent perspective/isometric angle across the mountain, skier, Yeti, obstacles, and scenery. Gameplay collision geometry remains independent of decorative visual detail.
 
-**Open technical decision:** choose between:
-1. Rendering the low-poly 3D assets offline into 2D sprites/sprite sheets for use in Phaser; or
-2. Rendering the 3D models in real time in the browser.
+**Confirmed MVP asset pipeline:** render the low-poly 3D models offline into 2D sprites/sprite sheets for use in Phaser. This delivers the confirmed low-poly perspective/isometric look with a smaller rendering and performance scope.
 
-**MVP recommendation:** render the 3D models into 2D sprites. Phaser is a strong fit for this approach, and it delivers the confirmed low-poly perspective/isometric look with a smaller rendering and performance scope. Real-time 3D can be reconsidered after the core loop is validated.
+Real-time 3D rendering in the browser is out of scope for the MVP and may be reconsidered after the core loop is validated.
 
 The gameplay world may still use a 2D movement/collision plane beneath the rendered perspective. A true isometric coordinate system is not required unless prototype playtesting demonstrates a clear benefit.
 
@@ -100,7 +98,6 @@ All audio must be original or properly licensed. Avoid using recognizable SkiFre
 
 ## 10. Open visual decisions
 
-- Asset delivery for the MVP: pre-rendered 2D sprites from 3D models, or real-time 3D rendering in the browser.
 - Camera angle and target playfield dimensions.
 - Character scale relative to trees and rocks.
 - Exact color palette and typography.
