@@ -5,7 +5,7 @@ const GAME_HEIGHT = 540;
 const SLOPE_TOP_WIDTH = 410;
 const SLOPE_BOTTOM_WIDTH = 900;
 const SKIER_Y = 400;
-const SKIER_SPEED = 420;
+const SKIER_SPEED = 260;
 const DOWNHILL_SPEED = 245;
 const SLOWDOWN_DURATION = 850;
 const SAFE_DISTANCE_DURATION = 7_000;
@@ -38,6 +38,16 @@ export class GrayboxScene extends Phaser.Scene {
 
   constructor() {
     super('graybox');
+  }
+
+  init(): void {
+    // Phaser reuses this scene instance on restart, so run state must be reset here.
+    this.distance = 0;
+    this.snowLines = [];
+    this.obstacles = [];
+    this.isRunning = true;
+    this.slowedUntil = 0;
+    this.yetiState = 'distant';
   }
 
   create(): void {
