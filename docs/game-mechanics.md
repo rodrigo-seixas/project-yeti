@@ -26,7 +26,8 @@ This document expands the proposed core loop. Values are intentionally qualitati
 Initial candidates:
 - Trees: fixed, high-contrast obstacles.
 - Rocks: lower, broader silhouettes.
-- Snow mounds: terrain hazards that may slow or interrupt the skier.
+- Snow mounds: terrain hazards that may slow or interrupt the skier. While slowed, the Yeti keeps its pace and closes in faster (+25 px/s), so a mound costs ground in the chase.
+- Yeti trips (spec 003): obstacles keep scrolling past the skier into the Yeti's row. When a visible Yeti touches a tree or rock, it is pushed back 60 px (never past its start) and stunned for 1 s, the HUD shows "YETI TROPEÇOU!" and a thud plays. A mound stalls the Yeti for 0.85 s without pushback. No new trip during a stun.
 
 For each obstacle, define visual bounds, collision bounds, spawn weight, and impact result. Decorative foliage should not unexpectedly collide.
 

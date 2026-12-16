@@ -7,6 +7,10 @@ import {
   pickRowLanes,
   pixelsToMetres,
   yetiApproachSpeed,
+  YETI_MOUND_BONUS_SPEED,
+  YETI_TRIP_PUSHBACK,
+  canYetiTrip,
+  yetiYAfterTrip,
 } from './rules';
 
 describe('formatRunTime', () => {
@@ -59,5 +63,32 @@ describe('yetiApproachSpeed', () => {
     expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS)).toBe(YETI_BASE_APPROACH_SPEED);
     expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 10_000)).toBeCloseTo(14);
     expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 60_000)).toBe(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 25_000));
+  });
+
+  it('closes in faster while the skier is slowed by a mound', () => {
+    const t = SAFE_DISTANCE_DURATION_MS + 5_000;
+    expect(yetiApproachSpeed(t, true)).toBe(yetiApproachSpeed(t) + YETI_MOUND_BONUS_SPEED);
+  });
+
+  it('gets no mound bonus during the safe opening', () => {
+    expect(yetiApproachSpeed(0, true)).toBe(0);
+  });
+});
+
+describe('Yeti trips', () => {
+  it('does not approach while stunned', () => {
+    expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 5_000, false, true)).toBe(0);
+    expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 5_000, true, true)).toBe(0);
+  });
+
+  it('cannot trip again while stunned', () => {
+    expect(canYetiTrip(15_000, 15_500)).toBe(false);
+    expect(canYetiTrip(15_500, 15_500)).toBe(true);
+    expect(canYetiTrip(20_000, 0)).toBe(true);
+  });
+
+  it('is pushed back but never past its starting position', () => {
+    expect(yetiYAfterTrip(470, 586)).toBe(470 + YETI_TRIP_PUSHBACK);
+    expect(yetiYAfterTrip(560, 586)).toBe(586);
   });
 });
