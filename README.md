@@ -46,7 +46,8 @@ Phaser, TypeScript and Vite are confirmed (see the decisions log). Vercel hostin
 
 ```bash
 npm install
-npm run dev
+npm run dev    # play locally
+npm test       # unit tests (Vitest)
 ```
 
 ## Scope discipline

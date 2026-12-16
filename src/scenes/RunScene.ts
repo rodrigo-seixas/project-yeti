@@ -1,24 +1,20 @@
 import Phaser from 'phaser';
 import { playCapture, playCrash, playYetiWarning } from '../audio/sfx';
+import { createBestScoreStore, type BestScoreStore } from '../game/bestScore';
+import { formatRunTime, pickRowLanes, pixelsToMetres, yetiApproachSpeed } from '../game/rules';
+import { GAME_HEIGHT, GAME_WIDTH } from './shared';
 
-const GAME_WIDTH = 960;
-const GAME_HEIGHT = 540;
 const SLOPE_TOP_WIDTH = 410;
 const SLOPE_BOTTOM_WIDTH = 900;
 const SKIER_Y = 400;
 const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
-// Converts scrolled pixels into displayed metres: 245 px/s ≈ 20 m/s ≈ 73 km/h, a fast but believable skier.
-const PIXELS_PER_METRE = 12;
 const SLOWDOWN_DURATION = 850;
-const SAFE_DISTANCE_DURATION = 12_000;
 type ObstacleKind = 'tree' | 'rock' | 'mound';
 
-const SKIER_POSES = ['straight', 'left', 'right', 'crashed'] as const;
 // On-screen width of the straight skier sprite; all poses share this scale.
 const SKIER_SPRITE_WIDTH = 44;
 
-const YETI_POSES = ['run1', 'run2', 'catch'] as const;
 const YETI_SPRITE_WIDTH = 84;
 // Time per running frame; two frames alternate to suggest a stride.
 const YETI_STRIDE_MS = 160;
@@ -33,13 +29,6 @@ const OBSTACLE_SPRITES: Record<ObstacleKind, { width: number; originY: number }>
   rock: { width: 58, originY: 0.7 },
   mound: { width: 68, originY: 0.6 },
 };
-const OBSTACLES_PER_ROW = 2;
-// Minimum lane distance between obstacles of the same row. At the skier's row this leaves
-// a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
-const MIN_LANE_GAP = 0.5;
-const YETI_BASE_APPROACH_SPEED = 6;
-const YETI_APPROACH_RAMP = 0.8;
-const YETI_RAMP_CAP_SECONDS = 25;
 
 type YetiState = 'distant' | 'approaching' | 'pursuing';
 
@@ -55,7 +44,7 @@ interface Obstacle {
   lane: number;
 }
 
-export class GrayboxScene extends Phaser.Scene {
+export class RunScene extends Phaser.Scene {
   private skier!: Phaser.GameObjects.Image;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private distanceLabel!: Phaser.GameObjects.Text;
@@ -64,7 +53,6 @@ export class GrayboxScene extends Phaser.Scene {
   private snowLines: Phaser.GameObjects.Line[] = [];
   private obstacles: Obstacle[] = [];
   private forest: { display: Phaser.GameObjects.Image; lane: number; baseScale: number }[] = [];
-  private obstacleTimer!: Phaser.Time.TimerEvent;
   private isRunning = true;
   private slowedUntil = 0;
   private statusLabel!: Phaser.GameObjects.Text;
@@ -72,17 +60,17 @@ export class GrayboxScene extends Phaser.Scene {
   private yeti!: Phaser.GameObjects.Image;
   private yetiBaseScale = 1;
   private yetiState: YetiState = 'distant';
-  private runStartedAt = 0;
+  // Run clock in ms: advances only while running and not paused, so pausing stops the timer,
+  // the Yeti and the slowdown together.
+  private runElapsed = 0;
+  private isPaused = false;
+  private bestStore!: BestScoreStore;
+  private bestLabel!: Phaser.GameObjects.Text;
+  private pauseOverlay!: Phaser.GameObjects.Container;
+  private pauseKeys: Phaser.Input.Keyboard.Key[] = [];
 
   constructor() {
-    super('graybox');
-  }
-
-  preload(): void {
-    // Pre-rendered low-poly sprite (see docs/asset-pipeline.md).
-    for (const kind of Object.keys(OBSTACLE_SPRITES)) this.load.image(kind, `sprites/${kind}.png`);
-    for (const pose of SKIER_POSES) this.load.image(`skier-${pose}`, `sprites/skier-${pose}.png`);
-    for (const pose of YETI_POSES) this.load.image(`yeti-${pose}`, `sprites/yeti-${pose}.png`);
+    super('run');
   }
 
   init(): void {
@@ -94,6 +82,8 @@ export class GrayboxScene extends Phaser.Scene {
     this.isRunning = true;
     this.slowedUntil = 0;
     this.yetiState = 'distant';
+    this.runElapsed = 0;
+    this.isPaused = false;
   }
 
   create(): void {
@@ -113,8 +103,9 @@ export class GrayboxScene extends Phaser.Scene {
     this.timeLabel = this.add.text(28, 58, 'TEMPO 0:00.0', {
       color: '#193547', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
     }).setDepth(HUD_DEPTH);
-    this.add.text(28, 90, '←  →  para esquiar', {
-      color: '#476b7d', fontFamily: 'monospace', fontSize: '16px',
+    this.bestStore = createBestScoreStore();
+    this.bestLabel = this.add.text(28, 90, `RECORDE ${this.bestStore.get()} m`, {
+      color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
     }).setDepth(HUD_DEPTH);
     this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
       color: '#8d3d2d', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
@@ -125,34 +116,75 @@ export class GrayboxScene extends Phaser.Scene {
     this.yeti = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT + 46, 'yeti-run1').setOrigin(0.5, 0.6);
     this.yetiBaseScale = YETI_SPRITE_WIDTH / this.yeti.width;
     this.yeti.setVisible(false);
-    this.runStartedAt = this.time.now;
+    this.time.paused = false;
+    this.createPauseOverlay();
+    this.pauseKeys = [Phaser.Input.Keyboard.KeyCodes.ESC, Phaser.Input.Keyboard.KeyCodes.P].map((code) => this.input.keyboard!.addKey(code));
+    // Pause automatically when the player leaves the tab or window.
+    const pauseOnBlur = () => this.setPaused(true);
+    this.game.events.on(Phaser.Core.Events.BLUR, pauseOnBlur);
+    this.game.events.on(Phaser.Core.Events.HIDDEN, pauseOnBlur);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.BLUR, pauseOnBlur);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, pauseOnBlur);
+    });
     this.time.addEvent({ delay: 320, callback: this.spawnForest, callbackScope: this, loop: true });
-    this.obstacleTimer = this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
+    this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
   }
 
-  update(time: number, delta: number): void {
+  update(_time: number, delta: number): void {
     if (!this.isRunning) {
       if (Phaser.Input.Keyboard.JustDown(this.cursors.space)) this.scene.restart();
       return;
     }
+    const pausePressed = this.pauseKeys.some((key) => Phaser.Input.Keyboard.JustDown(key));
+    if (this.isPaused) {
+      if (pausePressed || Phaser.Input.Keyboard.JustDown(this.cursors.space)) this.setPaused(false);
+      return;
+    }
+    if (pausePressed) {
+      this.setPaused(true);
+      return;
+    }
 
-    const step = delta / 1000;
+    // Cap the step so a long frame (e.g. after a hitch) cannot teleport the world.
+    const frameMs = Math.min(delta, 100);
+    this.runElapsed += frameMs;
+    const step = frameMs / 1000;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
-    const isSlowed = time < this.slowedUntil;
+    const isSlowed = this.runElapsed < this.slowedUntil;
     const speedMultiplier = isSlowed ? 0.48 : 1;
     this.skier.x = Phaser.Math.Clamp(this.skier.x + direction * SKIER_SPEED * speedMultiplier * step, this.slopeLeftAt(SKIER_Y, 20), this.slopeRightAt(SKIER_Y, 20));
     this.skier.setTexture(direction < 0 ? 'skier-left' : direction > 0 ? 'skier-right' : 'skier-straight');
 
     const downhillAmount = DOWNHILL_SPEED * speedMultiplier * step;
     this.distance += downhillAmount;
-    this.distanceLabel.setText(`DISTÂNCIA ${Math.floor(this.distance / PIXELS_PER_METRE)} m`);
-    this.timeLabel.setText(`TEMPO ${this.formatRunTime(time - this.runStartedAt)}`);
+    this.distanceLabel.setText(`DISTÂNCIA ${pixelsToMetres(this.distance)} m`);
+    this.timeLabel.setText(`TEMPO ${formatRunTime(this.runElapsed)}`);
     this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
     this.moveSnowLines(downhillAmount);
     this.moveForest(downhillAmount);
-    this.moveObstacles(downhillAmount, time);
+    this.moveObstacles(downhillAmount);
     if (!this.isRunning) return;
-    this.updateYeti(time, step);
+    this.updateYeti(step);
+  }
+
+  private setPaused(paused: boolean): void {
+    if (!this.isRunning || this.isPaused === paused) return;
+    this.isPaused = paused;
+    // Stops the spawn timers too.
+    this.time.paused = paused;
+    this.pauseOverlay.setVisible(paused);
+  }
+
+  private createPauseOverlay(): void {
+    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x193547, 0.45).setOrigin(0, 0);
+    const title = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 24, 'PAUSADO', {
+      color: '#ffffff', fontFamily: 'monospace', fontSize: '44px', fontStyle: 'bold',
+    }).setOrigin(0.5);
+    const hint = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 30, 'ESC, P ou ESPAÇO para continuar', {
+      color: '#e8f1f6', fontFamily: 'monospace', fontSize: '18px',
+    }).setOrigin(0.5);
+    this.pauseOverlay = this.add.container(0, 0, [shade, title, hint]).setDepth(HUD_DEPTH + 10).setVisible(false);
   }
 
   private drawSlope(): void {
@@ -239,11 +271,7 @@ export class GrayboxScene extends Phaser.Scene {
     if (!this.isRunning) return;
 
     const y = -50;
-    const lanes: number[] = [];
-    while (lanes.length < OBSTACLES_PER_ROW) {
-      const lane = Phaser.Math.FloatBetween(-1, 1);
-      if (lanes.every((other) => Math.abs(other - lane) >= MIN_LANE_GAP)) lanes.push(lane);
-    }
+    const lanes = pickRowLanes(Math.random);
 
     for (const lane of lanes) {
       const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
@@ -262,7 +290,7 @@ export class GrayboxScene extends Phaser.Scene {
     return this.add.image(x, y, kind).setOrigin(0.5, OBSTACLE_SPRITES[kind].originY);
   }
 
-  private moveObstacles(amount: number, time: number): void {
+  private moveObstacles(amount: number): void {
     for (const obstacle of this.obstacles) {
       // Perspective cues stay consistent: far objects are smaller and move slower, near ones
       // are bigger and faster, so the sideways spread reads as depth, not as obstacles moving.
@@ -284,44 +312,59 @@ export class GrayboxScene extends Phaser.Scene {
       if (!isColliding) return true;
 
       if (obstacle.kind === 'mound') {
-        this.slowedUntil = Math.max(this.slowedUntil, time + SLOWDOWN_DURATION);
+        this.slowedUntil = Math.max(this.slowedUntil, this.runElapsed + SLOWDOWN_DURATION);
         obstacle.display.destroy();
         return false;
       }
 
       this.playSound(playCrash);
-      this.endRun('COLISÃO!  ESPAÇO PARA RECOMEÇAR');
+      this.endRun('crash');
       return true;
     });
   }
 
-  /** Formats elapsed run time as m:ss.d, e.g. 0:24.3. */
-  private formatRunTime(elapsedMs: number): string {
-    const tenths = Math.floor(Math.max(elapsedMs, 0) / 100);
-    const minutes = Math.floor(tenths / 600);
-    const seconds = Math.floor((tenths % 600) / 10);
-    return `${minutes}:${String(seconds).padStart(2, '0')}.${tenths % 10}`;
-  }
-
-  private endRun(message: string): void {
+  private endRun(cause: 'crash' | 'caught'): void {
     this.isRunning = false;
-    this.obstacleTimer.paused = true;
-    this.statusLabel.setText(message).setFontSize(18).setColor('#8d3d2d');
+    this.time.paused = true;
+    this.statusLabel.setText('');
     this.skier.setTexture('skier-crashed');
+    const distance = pixelsToMetres(this.distance);
+    const { best, isNewRecord } = this.bestStore.submit(distance);
+    this.bestLabel.setText(`RECORDE ${best} m`);
+    this.showEndOverlay(cause, distance, best, isNewRecord);
   }
 
-  private updateYeti(time: number, step: number): void {
-    const elapsed = time - this.runStartedAt;
-    if (elapsed < SAFE_DISTANCE_DURATION) return;
+  private showEndOverlay(cause: 'crash' | 'caught', distance: number, best: number, isNewRecord: boolean): void {
+    const panelWidth = 440;
+    const panelHeight = 250;
+    const x = GAME_WIDTH / 2;
+    const y = GAME_HEIGHT / 2 - 20;
+    const text = (offsetY: number, value: string, size: number, color: string, bold = true) =>
+      this.add.text(x, y + offsetY, value, {
+        color, fontFamily: 'monospace', fontSize: `${size}px`, fontStyle: bold ? 'bold' : 'normal',
+      }).setOrigin(0.5);
+    const items: Phaser.GameObjects.GameObject[] = [
+      this.add.rectangle(x, y, panelWidth, panelHeight, 0xf4f9fc, 0.95).setStrokeStyle(3, 0x9bbdca),
+      text(-90, cause === 'caught' ? 'O YETI PEGOU VOCÊ' : 'VOCÊ BATEU!', 30, '#8d3d2d'),
+      text(-38, `DISTÂNCIA  ${distance} m`, 24, '#193547'),
+      text(-4, `TEMPO  ${formatRunTime(this.runElapsed)}`, 20, '#193547'),
+      text(30, `RECORDE  ${best} m`, 20, '#476b7d'),
+      text(92, 'ESPAÇO para jogar de novo', 18, '#476b7d', false),
+    ];
+    if (isNewRecord) items.push(text(62, 'NOVO RECORDE!', 18, '#d0661f'));
+    this.add.container(0, 0, items).setDepth(HUD_DEPTH + 10);
+  }
+
+  private updateYeti(step: number): void {
+    const approachSpeed = yetiApproachSpeed(this.runElapsed);
+    if (approachSpeed === 0) return;
 
     this.yeti.setVisible(true);
-    const pursuitElapsed = elapsed - SAFE_DISTANCE_DURATION;
-    const approachSpeed = YETI_BASE_APPROACH_SPEED + Math.min(pursuitElapsed / 1_000, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
     this.yeti.y -= approachSpeed * step;
     this.yeti.setDepth(this.yeti.y);
     // Closer to the camera means bigger: the Yeti shrinks to normal size as it reaches the skier's row.
     this.yeti.setScale(this.yetiBaseScale * this.depthScaleAt(this.yeti.y));
-    this.yeti.setTexture(Math.floor(time / YETI_STRIDE_MS) % 2 === 0 ? 'yeti-run1' : 'yeti-run2');
+    this.yeti.setTexture(Math.floor(this.runElapsed / YETI_STRIDE_MS) % 2 === 0 ? 'yeti-run1' : 'yeti-run2');
     this.yeti.x = Phaser.Math.Linear(this.yeti.x, this.skier.x, Math.min(step * 1.8, 1));
 
     if (this.yeti.y > SKIER_Y + 108) {
@@ -336,7 +379,7 @@ export class GrayboxScene extends Phaser.Scene {
     if (this.yetiState === 'pursuing' && Phaser.Math.Distance.Between(this.skier.x, this.skier.y, this.yeti.x, this.yeti.y) < 47) {
       this.yeti.setTexture('yeti-catch');
       this.playSound(playCapture);
-      this.endRun('O YETI PEGOU VOCÊ  •  ESPAÇO PARA RECOMEÇAR');
+      this.endRun('caught');
     }
   }
 
