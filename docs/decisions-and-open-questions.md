@@ -20,6 +20,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP obstacles | **Confirmed (2026-12-16, after playtest 1):** trees and rocks (end the run) and snow mounds (slow down) |
 | MVP input | **Confirmed (2026-12-16):** keyboard only (desktop-first); touch is revisited only after the core loop is validated |
 | MVP performance target | **Confirmed (2026-12-16):** stable 60 fps on current desktop Chrome, Edge and Firefox; initial load under 3 s. To be measured before the release candidate |
+| Vertical slice asset source | **Confirmed (2026-12-16):** CC0 low-poly packs for environment/obstacles (licence recorded per pack); original skier and Yeti modelled in Blender with AI assistance |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
