@@ -34,6 +34,10 @@ const YETI_TRIP_MESSAGE_MS = 1_100;
 
 const OBSTACLE_INSET = 38;
 // HUD text always draws above the world, which is depth-sorted by screen y.
+// Run stats row (distance, time, best), top-left.
+const STATS_X = 14;
+const STATS_Y = 10;
+const STATS_GAP = 22;
 const HUD_DEPTH = 10_000;
 // Sprite size and anchor per obstacle at the skier's row, close to the old graybox shapes.
 // The anchor puts the model's base, not its centre, on the collision point.
@@ -114,19 +118,18 @@ export class RunScene extends Phaser.Scene {
     this.skier.setScale(SKIER_SPRITE_WIDTH / this.skier.width);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
-    // Translucent panels keep the HUD readable over the scenery.
-    this.add.rectangle(16, 14, 300, 108, 0xf4f9fc, 0.82).setOrigin(0, 0).setDepth(HUD_DEPTH - 1);
+    // The right panel still holds the Yeti status (#23). The run stats sit in one compact row
+    // with no panel, so they don't hide the slope; a light outline keeps them readable on snow.
     this.add.rectangle(GAME_WIDTH - 16, 14, 470, 72, 0xf4f9fc, 0.82).setOrigin(1, 0).setDepth(HUD_DEPTH - 1);
-    this.distanceLabel = this.add.text(28, 24, 'DISTÂNCIA 0 m', {
-      color: '#193547', fontFamily: 'monospace', fontSize: '24px', fontStyle: 'bold',
-    }).setDepth(HUD_DEPTH);
-    this.timeLabel = this.add.text(28, 58, 'TEMPO 0:00.0', {
-      color: '#193547', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
-    }).setDepth(HUD_DEPTH);
+    const statStyle = {
+      color: '#193547', fontFamily: 'monospace', fontSize: '15px', fontStyle: 'bold',
+      stroke: '#f4f9fc', strokeThickness: 3,
+    };
+    this.distanceLabel = this.add.text(STATS_X, STATS_Y, 'DISTÂNCIA 0 m', statStyle).setDepth(HUD_DEPTH);
+    this.timeLabel = this.add.text(STATS_X, STATS_Y, 'TEMPO 0:00.0', statStyle).setDepth(HUD_DEPTH);
     this.bestStore = createBestScoreStore();
-    this.bestLabel = this.add.text(28, 90, `RECORDE ${this.bestStore.get()} m`, {
-      color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
-    }).setDepth(HUD_DEPTH);
+    this.bestLabel = this.add.text(STATS_X, STATS_Y, `RECORDE ${this.bestStore.get()} m`, { ...statStyle, color: '#476b7d' }).setDepth(HUD_DEPTH);
+    this.layoutStats();
     this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
       color: '#8d3d2d', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
     }).setOrigin(1, 0).setDepth(HUD_DEPTH);
@@ -180,6 +183,7 @@ export class RunScene extends Phaser.Scene {
     this.distance += downhillAmount;
     this.distanceLabel.setText(`DISTÂNCIA ${pixelsToMetres(this.distance)} m`);
     this.timeLabel.setText(`TEMPO ${formatRunTime(this.runElapsed)}`);
+    this.layoutStats();
     if (this.runElapsed < this.yetiTripMessageUntil) this.statusLabel.setText('YETI TROPEÇOU!').setColor('#2f6b4f');
     else this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '').setColor('#8d3d2d');
     this.moveSnowLines(downhillAmount);
@@ -187,6 +191,12 @@ export class RunScene extends Phaser.Scene {
     this.moveObstacles(downhillAmount);
     if (!this.isRunning) return;
     this.updateYeti(step, isSlowed);
+  }
+
+  // Places distance, time and best side by side; widths change as the numbers grow.
+  private layoutStats(): void {
+    this.timeLabel.x = this.distanceLabel.x + this.distanceLabel.width + STATS_GAP;
+    this.bestLabel.x = this.timeLabel.x + this.timeLabel.width + STATS_GAP;
   }
 
   private setPaused(paused: boolean): void {
@@ -372,6 +382,7 @@ export class RunScene extends Phaser.Scene {
     const distance = pixelsToMetres(this.distance);
     const { best, isNewRecord } = this.bestStore.submit(distance);
     this.bestLabel.setText(`RECORDE ${best} m`);
+    this.layoutStats();
     this.showEndOverlay(cause, distance, best, isNewRecord);
   }
 
