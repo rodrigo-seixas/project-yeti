@@ -1,6 +1,6 @@
 # Spec 001 — Vertical slice: real art on the validated core loop
 
-- **Status:** Draft, awaiting Rodrigo's review
+- **Status:** Implemented; closing after the mound re-check
 - **Roadmap step:** 4 of 6 (Vertical slice)
 - **Depends on:** core-loop validation (playtests 1–3, see `docs/playtest-log.md`)
 
@@ -71,5 +71,5 @@ Answer two questions with the smallest possible build:
 6. ~~Slope look.~~ Done: atmospheric gradient, soft snowbanks, decorative forest outside the slope (no collision, hazy tint), HUD panels.
 7. ~~Three sounds.~~ Done: crash, Yeti warning (when pursuit starts), capture, synthesised with Web Audio.
 8. Asset sources and licences doc.
-9. Measure performance.
-10. Playtest and record results.
+9. ~~Measure performance.~~ Done on Chromium: ~60 fps, load ≈1 s estimated; Firefox/Edge still to confirm (see `docs/performance.md`).
+10. ~~Playtest and record results.~~ Done (playtest log, session 5). Mound/rock confusion fixed; re-check pending.

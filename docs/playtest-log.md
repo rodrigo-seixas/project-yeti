@@ -64,3 +64,16 @@ Both aim at longer runs and more reason to chase the distance record. Neither le
 - Runs still cap around 26 s: with current mechanics the Yeti always wins around then. Designer wants this to change later; the parked ideas (Yeti slowed by obstacles, jump ramps) are the candidates. Kept out of the vertical slice to follow the roadmap order.
 - Skier sprite (2026-12-16): OK for the vertical slice; its look needs a design pass later.
 - Sounds (2026-12-16): OK for the vertical slice; to be improved later.
+
+## 2026-12-16 — Session 5 (vertical slice playtest)
+
+Build: low-poly obstacles, skier and Yeti, slope look, background forest, synthesised sounds.
+
+| Spec 001 criterion 7 | Result |
+|---|---|
+| Nobody confuses a mound with a rock/tree | **Failed:** the mound was confused with a rock |
+| Everyone notices the Yeti before capture | Passed |
+| Average run time does not drop vs. graybox (~25 s) | Passed: best run 27.2 s |
+| Browser / stutter | No stutter reported (browser not recorded) |
+
+**Fix (same day):** the mound is now a smooth, bright-white drift with a faint blue base, clearly different from the dark, faceted rock. Needs a quick re-check in the next play.
