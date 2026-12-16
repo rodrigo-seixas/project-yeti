@@ -1,63 +1,90 @@
-# PROJECT YETI
+# Project Yeti
 
-A modern 2.5D isometric arcade skiing-survival game for the browser.
+**A montanha é sua. Até ela começar a te perseguir.**
 
-> The mountain is yours. Until it starts chasing you.
+Project Yeti é um jogo arcade de esqui para o navegador, com visual 2.5D em low-poly. Você desce uma montanha sem fim, desvia de árvores e pedras e tenta ir o mais longe possível antes que o Yeti te alcance.
 
-## Project status
+![Uma corrida no Project Yeti: o esquiador desvia de obstáculos até o Yeti alcançá-lo](docs/media/perseguicao.gif)
 
-**Phase:** MVP completion (roadmap step 5 of 6)  
-**Current milestone:** Spec 002 — start/end screens, persisted best distance, pause and tests; playtest pending  
-**Implementation status:** Playable MVP candidate with low-poly art (pre-rendered sprites) and synthesised sounds. See [playtest log](docs/playtest-log.md).
+## Por que este jogo existe
 
-## Product vision
+Os jogos de esqui clássicos dos anos 90 tinham algo raro: em dez segundos você entendia tudo e queria jogar de novo. Project Yeti é uma releitura moderna dessa sensação, com personagens, arte, sons e regras próprios.
 
-PROJECT YETI is a spiritual successor to classic arcade skiing games. Players steer a skier down an endless, stylized snowy mountain, avoid hazards, build a score, and survive an increasingly threatening creature in pursuit.
+Também é um projeto de aprendizado. Nunca tinha feito um jogo e quis aplicar aqui o mesmo processo que uso para construir produtos com IA: especificar antes de construir, validar com playtests e decidir com base no que os jogadores fazem.
 
-The project preserves the immediacy, humor, and escalating chase of the inspiration while establishing its own original characters, world, visuals, audio, and game systems.
+## Como se joga
 
-## Design pillars
+| | |
+|---|---|
+| **← →** | esquiar para os lados |
+| **Espaço** | começar e jogar de novo |
+| **Esc / P** | pausar |
 
-1. **Instantly readable:** simple controls and clear hazards.
-2. **A compelling chase:** the pursuer creates pressure without making the run feel arbitrary.
-3. **Easy to replay:** short sessions, score chasing, and gradual difficulty.
-4. **Distinctive presentation:** an original low-poly 2.5D isometric winter world.
-5. **Browser first:** fast loading and responsive play on desktop browsers.
+- **Árvores e pedras** encerram a corrida.
+- **Montes de neve** deixam você mais lento.
+- **O Yeti** aparece depois de alguns segundos e vai se aproximando. Ninguém escapa para sempre: o desafio é ir mais longe que da última vez.
+- **Seu recorde** fica salvo no navegador.
 
-## Documentation
+| Tela inicial | Yeti em perseguição | Fim da corrida |
+|---|---|---|
+| ![Tela inicial](docs/media/tela-inicial.png) | ![Yeti em perseguição](docs/media/yeti-em-perseguicao.png) | ![Fim da corrida](docs/media/fim-de-corrida.png) |
 
+## Os princípios do jogo
+
+1. **Fácil de entender:** dois botões e obstáculos que se reconhecem de longe.
+2. **Uma perseguição que dá tensão:** o Yeti pressiona, mas a derrota nunca parece injusta.
+3. **Vontade de jogar de novo:** corridas curtas e um recorde para bater.
+4. **Visual próprio:** um mundo de inverno low-poly em 2.5D, criado do zero.
+5. **Feito para o navegador:** carrega rápido e roda liso no computador.
+
+## Onde estamos
+
+**Fase atual:** MVP pronto, aguardando o playtest com outras pessoas.
+
+| Etapa | Status |
+|---|---|
+| 1–3. Conceito, protótipo cinza e validação do core loop | Concluído |
+| 4. Vertical slice: arte, sons e visual 2.5D | Concluído |
+| 5. MVP: telas de início e fim, recorde salvo, pausa e testes | Concluído, playtest em andamento |
+| 6. Publicação | Próximo passo |
+
+O que já aprendemos nos playtests:
+
+- Nenhuma morte pareceu injusta, e a distribuição de obstáculos está boa.
+- A melhor corrida fica perto de 26 segundos. Isso é curto, e já temos ideias para alongar as corridas.
+- O monte de neve foi confundido com uma pedra e precisa de um visual mais claro.
+
+O registro completo está no [diário de playtests](docs/playtest-log.md), e as próximas melhorias estão nas [issues do projeto](https://github.com/rodrigo-seixas/project-yeti/issues).
+
+## Como foi construído
+
+O projeto segue **Spec-Driven Development**. Cada etapa começa com uma spec (problema, histórias de usuário e critérios de aceitação), é construída em pequenos PRs revisáveis e fecha com um playtest. As decisões ficam registradas e separadas das propostas.
+
+- [Specs de cada etapa](specs/)
+- [Decisões e perguntas em aberto](docs/decisions-and-open-questions.md)
 - [Game Design Document](docs/game-design-document.md)
-- [Core mechanics](docs/game-mechanics.md)
-- [Visual and audio guidelines](docs/visual-guidelines.md)
-- [Product decisions and open questions](docs/decisions-and-open-questions.md)
-- [Playtest log](docs/playtest-log.md)
+- [Mecânicas do jogo](docs/game-mechanics.md)
+- [Guia visual e de áudio](docs/visual-guidelines.md)
+- [Como a arte é gerada](docs/asset-pipeline.md)
+- [Metas de performance](docs/performance.md)
 
-## Technology
+Os documentos de detalhe estão em inglês.
 
-- Phaser for 2D browser-game rendering and gameplay systems
-- TypeScript for application and game logic
-- Vite for local development and production builds
-- GitHub for source control and project documentation
-- Vercel as a potential hosting target
+## Fora do escopo do MVP
 
-Phaser, TypeScript and Vite are confirmed (see the decisions log). Vercel hosting is still a proposal.
+O MVP prova só o core loop: esquiar, desviar, ser perseguido, ver a distância e jogar de novo. Ranking online, contas, controles por toque, monetização e progressão ficam para depois.
 
-## Running locally
+## Originalidade
+
+Project Yeti é um projeto original, inspirado no gênero de jogos arcade de esqui com perseguição. Todo o código, a arte (modelos 3D procedurais renderizados como sprites) e os sons (sintetizados no próprio código) foram criados para este projeto.
+
+## Para quem quer rodar o código
+
+Feito com **Phaser 3**, **TypeScript** e **Vite**, com testes em **Vitest**.
 
 ```bash
 npm install
-npm run dev    # play locally
-npm test       # unit tests (Vitest)
+npm run dev    # jogar localmente
+npm test       # testes automatizados
+npm run build  # build de produção
 ```
-
-## Scope discipline
-
-The first playable MVP should prove the core loop: steer, descend, avoid hazards, experience the chase, get caught or survive, see a score, and restart. Online accounts, leaderboards, monetization, and advanced progression are outside the initial MVP.
-
-## Copyright and originality
-
-PROJECT YETI is an original project inspired by broad arcade skiing and pursuit mechanics. Do not reuse SkiFree source code, artwork, sound, names, or other protected assets. All project assets and character designs should be original or properly licensed.
-
-## Contributing and workflow
-
-All material design changes should be reflected in the documentation before or alongside implementation. Prefer small, reviewable changes and clear commit messages.
