@@ -16,7 +16,7 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 - Lateral steering around 300 feels right on desktop keyboard (one tester).
 - Delaying the Yeti to 12s improves pacing.
 - Current obstacle spacing is readable and creates route choices.
-- Capture is currently inevitable: input for P1 #2 (escape once the Yeti is in range).
+- Capture is currently inevitable: input for P1 #2. **Decision (2026-12-16):** keep it inevitable in the MVP.
 
 ### Hypotheses parked for later
 - **Speed boost:** does an active way to gain distance increase tension and sense of control? Test only after the base loop is validated, and only if "nothing to do when the Yeti is close" shows up in playtests.
