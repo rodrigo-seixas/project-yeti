@@ -11,9 +11,18 @@ const DOWNHILL_SPEED = 245;
 const PIXELS_PER_METRE = 12;
 const SLOWDOWN_DURATION = 850;
 const SAFE_DISTANCE_DURATION = 12_000;
+type ObstacleKind = 'tree' | 'rock' | 'mound';
+
 const OBSTACLE_INSET = 38;
-// On-screen width of the tree sprite at the skier's row, close to the graybox triangle (40px).
-const TREE_SPRITE_WIDTH = 52;
+// HUD text always draws above the world, which is depth-sorted by screen y.
+const HUD_DEPTH = 10_000;
+// Sprite size and anchor per obstacle at the skier's row, close to the old graybox shapes.
+// The anchor puts the model's base, not its centre, on the collision point.
+const OBSTACLE_SPRITES: Record<ObstacleKind, { width: number; originY: number }> = {
+  tree: { width: 52, originY: 0.8 },
+  rock: { width: 58, originY: 0.7 },
+  mound: { width: 68, originY: 0.6 },
+};
 const OBSTACLES_PER_ROW = 2;
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
 // a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
@@ -24,14 +33,12 @@ const YETI_RAMP_CAP_SECONDS = 25;
 
 type YetiState = 'distant' | 'approaching' | 'pursuing';
 
-type ObstacleKind = 'tree' | 'rock' | 'mound';
 
 interface Obstacle {
   kind: ObstacleKind;
-  display: Phaser.GameObjects.Shape | Phaser.GameObjects.Image;
+  display: Phaser.GameObjects.Image;
   // Scale at the skier's row; depth scaling multiplies it.
-  baseScaleX: number;
-  baseScaleY: number;
+  baseScale: number;
   radius: number;
   // Position across the slope, from -1 (left edge) to 1 (right edge). Screen x follows the
   // slope's perspective as the obstacle moves down, so obstacles cover the whole playable width.
@@ -61,7 +68,7 @@ export class GrayboxScene extends Phaser.Scene {
 
   preload(): void {
     // Pre-rendered low-poly sprite (see docs/asset-pipeline.md).
-    this.load.image('tree', 'sprites/tree.png');
+    for (const kind of Object.keys(OBSTACLE_SPRITES)) this.load.image(kind, `sprites/${kind}.png`);
   }
 
   init(): void {
@@ -79,24 +86,25 @@ export class GrayboxScene extends Phaser.Scene {
     this.createSnowLines();
 
     this.skier = this.add.polygon(GAME_WIDTH / 2, SKIER_Y, [0, -22, 15, 18, 0, 11, -15, 18], 0xe06c4f)
-      .setStrokeStyle(3, 0x193547);
+      .setStrokeStyle(3, 0x193547)
+      .setDepth(SKIER_Y);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.distanceLabel = this.add.text(28, 24, 'DISTÂNCIA 0 m', {
       color: '#193547', fontFamily: 'monospace', fontSize: '24px', fontStyle: 'bold',
-    });
+    }).setDepth(HUD_DEPTH);
     this.timeLabel = this.add.text(28, 58, 'TEMPO 0:00.0', {
       color: '#193547', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
-    });
+    }).setDepth(HUD_DEPTH);
     this.add.text(28, 90, '←  →  para esquiar', {
       color: '#476b7d', fontFamily: 'monospace', fontSize: '16px',
-    });
+    }).setDepth(HUD_DEPTH);
     this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
       color: '#8d3d2d', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
-    }).setOrigin(1, 0);
+    }).setOrigin(1, 0).setDepth(HUD_DEPTH);
     this.chaseLabel = this.add.text(GAME_WIDTH - 28, 58, 'YETI DISTANTE', {
       color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
-    }).setOrigin(1, 0);
+    }).setOrigin(1, 0).setDepth(HUD_DEPTH);
     this.yeti = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT + 46, 64, 72, 0x59636d).setStrokeStyle(4, 0x28343d);
     this.yeti.setVisible(false);
     this.runStartedAt = this.time.now;
@@ -178,9 +186,8 @@ export class GrayboxScene extends Phaser.Scene {
       const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
       const display = this.createObstacleDisplay(kind, this.laneToX(lane, y), y);
       const radius = kind === 'tree' ? 22 : kind === 'rock' ? 20 : 30;
-      const baseScaleX = kind === 'tree' ? TREE_SPRITE_WIDTH / display.width : kind === 'rock' ? 1.25 : 1;
-      const baseScaleY = kind === 'tree' ? baseScaleX : kind === 'rock' ? 0.7 : 1;
-      this.obstacles.push({ kind, display, radius, lane, baseScaleX, baseScaleY });
+      const baseScale = OBSTACLE_SPRITES[kind].width / display.width;
+      this.obstacles.push({ kind, display, radius, lane, baseScale });
     }
   }
 
@@ -188,15 +195,8 @@ export class GrayboxScene extends Phaser.Scene {
     return GAME_WIDTH / 2 + lane * (this.slopeHalfWidthAt(y) - OBSTACLE_INSET);
   }
 
-  private createObstacleDisplay(kind: ObstacleKind, x: number, y: number): Phaser.GameObjects.Shape | Phaser.GameObjects.Image {
-    if (kind === 'tree') {
-      // Origin near the base so the trunk, not the canopy centre, sits on the collision point.
-      return this.add.image(x, y, 'tree').setOrigin(0.5, 0.8);
-    }
-    if (kind === 'rock') {
-      return this.add.circle(x, y, 21, 0x697783).setStrokeStyle(3, 0x40505d);
-    }
-    return this.add.ellipse(x, y, 62, 26, 0xb2d1df).setStrokeStyle(3, 0x719bac);
+  private createObstacleDisplay(kind: ObstacleKind, x: number, y: number): Phaser.GameObjects.Image {
+    return this.add.image(x, y, kind).setOrigin(0.5, OBSTACLE_SPRITES[kind].originY);
   }
 
   private moveObstacles(amount: number, time: number): void {
@@ -206,7 +206,9 @@ export class GrayboxScene extends Phaser.Scene {
       obstacle.display.y += amount * this.depthScaleAt(obstacle.display.y);
       obstacle.display.x = this.laneToX(obstacle.lane, obstacle.display.y);
       const depth = this.depthScaleAt(obstacle.display.y);
-      obstacle.display.setScale(depth * obstacle.baseScaleX, depth * obstacle.baseScaleY);
+      obstacle.display.setScale(depth * obstacle.baseScale);
+      // Nearer objects (lower on screen) draw in front, so the skier passes behind trees closer to the camera.
+      obstacle.display.setDepth(obstacle.display.y);
     }
 
     this.obstacles = this.obstacles.filter((obstacle) => {
@@ -252,6 +254,7 @@ export class GrayboxScene extends Phaser.Scene {
     const pursuitElapsed = elapsed - SAFE_DISTANCE_DURATION;
     const approachSpeed = YETI_BASE_APPROACH_SPEED + Math.min(pursuitElapsed / 1_000, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
     this.yeti.y -= approachSpeed * step;
+    this.yeti.setDepth(this.yeti.y);
     this.yeti.x = Phaser.Math.Linear(this.yeti.x, this.skier.x, Math.min(step * 1.8, 1));
 
     if (this.yeti.y > SKIER_Y + 108) {
