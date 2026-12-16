@@ -50,4 +50,9 @@ Both aim at longer runs and more reason to chase the distance record. Neither le
 
 **Data not collected this round:** best-run duration per player, which deaths felt unfair, and whether they asked for another run. Collect these in the next playtest to compare against the core-loop exit criteria.
 
+**Data collected after the timer was added:**
+- Average run until death: ~25 s (exit criterion: 30–90 s, slightly below).
+- Deaths perceived as unfair: none.
+- Distance feels unrealistic: it grows far too fast (the HUD counts pixels as metres, ~245 "m/s").
+
 **Follow-up:** players lost track of how long their runs lasted, so the graybox HUD now shows a run timer (m:ss.d) under the distance. It freezes when the run ends. Score is still distance; the timer is a playtest aid.
