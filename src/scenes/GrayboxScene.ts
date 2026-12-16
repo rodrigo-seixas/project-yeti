@@ -9,6 +9,11 @@ const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
 const SLOWDOWN_DURATION = 850;
 const SAFE_DISTANCE_DURATION = 12_000;
+const OBSTACLE_INSET = 38;
+const OBSTACLES_PER_ROW = 2;
+// Minimum lane distance between obstacles of the same row. At the skier's row this leaves
+// a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
+const MIN_LANE_GAP = 0.5;
 const YETI_BASE_APPROACH_SPEED = 6;
 const YETI_APPROACH_RAMP = 0.8;
 const YETI_RAMP_CAP_SECONDS = 25;
@@ -21,6 +26,9 @@ interface Obstacle {
   kind: ObstacleKind;
   display: Phaser.GameObjects.Shape;
   radius: number;
+  // Position across the slope, from -1 (left edge) to 1 (right edge). Screen x follows the
+  // slope's perspective as the obstacle moves down, so obstacles cover the whole playable width.
+  lane: number;
 }
 
 export class GrayboxScene extends Phaser.Scene {
@@ -141,12 +149,23 @@ export class GrayboxScene extends Phaser.Scene {
   private spawnObstacle(): void {
     if (!this.isRunning) return;
 
-    const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
     const y = -50;
-    const x = Phaser.Math.Between(this.slopeLeftAt(y, 38), this.slopeRightAt(y, 38));
-    const display = this.createObstacleDisplay(kind, x, y);
-    const radius = kind === 'tree' ? 22 : kind === 'rock' ? 20 : 30;
-    this.obstacles.push({ kind, display, radius });
+    const lanes: number[] = [];
+    while (lanes.length < OBSTACLES_PER_ROW) {
+      const lane = Phaser.Math.FloatBetween(-1, 1);
+      if (lanes.every((other) => Math.abs(other - lane) >= MIN_LANE_GAP)) lanes.push(lane);
+    }
+
+    for (const lane of lanes) {
+      const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
+      const display = this.createObstacleDisplay(kind, this.laneToX(lane, y), y);
+      const radius = kind === 'tree' ? 22 : kind === 'rock' ? 20 : 30;
+      this.obstacles.push({ kind, display, radius, lane });
+    }
+  }
+
+  private laneToX(lane: number, y: number): number {
+    return GAME_WIDTH / 2 + lane * (this.slopeHalfWidthAt(y) - OBSTACLE_INSET);
   }
 
   private createObstacleDisplay(kind: ObstacleKind, x: number, y: number): Phaser.GameObjects.Shape {
@@ -160,7 +179,10 @@ export class GrayboxScene extends Phaser.Scene {
   }
 
   private moveObstacles(amount: number, time: number): void {
-    for (const obstacle of this.obstacles) obstacle.display.y += amount;
+    for (const obstacle of this.obstacles) {
+      obstacle.display.y += amount;
+      obstacle.display.x = this.laneToX(obstacle.lane, obstacle.display.y);
+    }
 
     this.obstacles = this.obstacles.filter((obstacle) => {
       if (obstacle.display.y > GAME_HEIGHT + 60) {

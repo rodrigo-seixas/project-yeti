@@ -29,6 +29,11 @@ Initial candidates:
 
 For each obstacle, define visual bounds, collision bounds, spawn weight, and impact result. Decorative foliage should not unexpectedly collide.
 
+**Spawn fairness rules (graybox):**
+- Obstacles cover the full playable width; there is no safe lane along the edges.
+- Two obstacles per row, at least 0.5 lane units apart (about 90px between edges at the skier's row), so a row is never a wall.
+- Rows are about 230px apart, and the skier can move about 285px sideways between rows (about 135px while slowed), more than any single dodge requires.
+
 ## 4. Collision response
 
 A collision should be legible and consequential. Proposed baseline: brief hit feedback and loss of momentum or increased Yeti pressure. Avoid chaining multiple penalties from one overlap. Exact response remains an open tuning decision.
