@@ -32,7 +32,7 @@ The project preserves the immediacy, humor, and escalating chase of the inspirat
 - [Product decisions and open questions](docs/decisions-and-open-questions.md)
 - [Playtest log](docs/playtest-log.md)
 
-## Technology (used by the prototype, formal approval pending)
+## Technology
 
 - Phaser for 2D browser-game rendering and gameplay systems
 - TypeScript for application and game logic
@@ -40,7 +40,7 @@ The project preserves the immediacy, humor, and escalating chase of the inspirat
 - GitHub for source control and project documentation
 - Vercel as a potential hosting target
 
-The graybox prototype is built on this stack. It stays listed as a proposal in the decisions log until it is formally approved.
+Phaser, TypeScript and Vite are confirmed (see the decisions log). Vercel hosting is still a proposal.
 
 ## Running locally
 

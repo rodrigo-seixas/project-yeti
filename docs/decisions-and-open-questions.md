@@ -15,6 +15,9 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP Yeti pacing | **Confirmed:** a short safe opening distance, then progressively increasing pursuit pressure |
 | MVP gameplay model | **Confirmed:** 2D movement and collision plane beneath the fixed perspective/isometric camera; no true isometric coordinate system |
 | MVP Yeti escape | **Confirmed (2026-12-16, after playtest 1):** no escape once the Yeti reaches the player; capture is inevitable and the score measures how long the player survived. A speed boost remains a post-validation hypothesis (see `playtest-log.md`) |
+| Tech stack | **Confirmed (2026-12-16):** Phaser 3, TypeScript and Vite, as used by the graybox prototype |
+| MVP score | **Confirmed (2026-12-16):** distance survived |
+| MVP obstacles | **Confirmed (2026-12-16, after playtest 1):** trees and rocks (end the run) and snow mounds (slow down) |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -24,12 +27,8 @@ This log distinguishes confirmed direction from proposals that still require use
 
 | Topic | Proposal | Why it is proposed |
 |---|---|---|
-| Engine | Phaser | Browser-native 2D game framework |
-| Language | TypeScript | Maintainability and type safety |
-| Build tooling | Vite | Lightweight development and build workflow |
 | Hosting | Vercel | Static web deployment option |
 | Game mode | Endless survival | Closest fit to the simple arcade loop |
-| Score | Distance survived | Clear and easy-to-understand MVP metric |
 | Persistence | Browser local storage | Avoids backend in first release |
 | Yeti AI | Deterministic state machine | Predictable and tunable behavior |
 
@@ -42,7 +41,7 @@ No P0 decisions remain. The design is ready for the graybox prototype.
 ### P1 — Resolve during prototype
 1. Should the Yeti's catch-up rate respond to player performance?
 2. ~~Should a player be able to briefly escape once the Yeti reaches attack range?~~ **Resolved:** no escape in the MVP (see Confirmed direction).
-3. Which three obstacle types give the clearest gameplay variety?
+3. ~~Which three obstacle types give the clearest gameplay variety?~~ **Resolved:** trees, rocks and snow mounds.
 4. Should the initial release support touch input?
 5. What minimum browser/device performance target should be adopted?
 
