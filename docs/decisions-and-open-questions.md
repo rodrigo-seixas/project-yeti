@@ -19,6 +19,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP score | **Confirmed (2026-12-16):** distance survived |
 | MVP obstacles | **Confirmed (2026-12-16, after playtest 1):** trees and rocks (end the run) and snow mounds (slow down) |
 | MVP input | **Confirmed (2026-12-16):** keyboard only (desktop-first); touch is revisited only after the core loop is validated |
+| MVP performance target | **Confirmed (2026-12-16):** stable 60 fps on current desktop Chrome, Edge and Firefox; initial load under 3 s. To be measured before the release candidate |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -44,7 +45,7 @@ No P0 decisions remain. The design is ready for the graybox prototype.
 2. ~~Should a player be able to briefly escape once the Yeti reaches attack range?~~ **Resolved:** no escape in the MVP (see Confirmed direction).
 3. ~~Which three obstacle types give the clearest gameplay variety?~~ **Resolved:** trees, rocks and snow mounds.
 4. ~~Should the initial release support touch input?~~ **Resolved:** no, keyboard only in the MVP.
-5. What minimum browser/device performance target should be adopted?
+5. ~~What minimum browser/device performance target should be adopted?~~ **Resolved:** 60 fps on desktop Chrome, Edge and Firefox; load under 3 s.
 
 ### P2 — Post-MVP
 6. Are alternate characters, cosmetics, or mountain themes desirable?
