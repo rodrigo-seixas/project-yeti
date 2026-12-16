@@ -49,3 +49,5 @@ Build: trapezoid slope with depth cues, full-width fair spawn, Yeti at 12s. Inst
 Both aim at longer runs and more reason to chase the distance record. Neither lets the player escape for good, so both fit the "capture is inevitable" decision (P1 #2).
 
 **Data not collected this round:** best-run duration per player, which deaths felt unfair, and whether they asked for another run. Collect these in the next playtest to compare against the core-loop exit criteria.
+
+**Follow-up:** players lost track of how long their runs lasted, so the graybox HUD now shows a run timer (m:ss.d) under the distance. It freezes when the run ends. Score is still distance; the timer is a playtest aid.
