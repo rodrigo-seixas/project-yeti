@@ -6,9 +6,9 @@ A modern 2.5D isometric arcade skiing-survival game for the browser.
 
 ## Project status
 
-**Phase:** Pre-production / Game Design  
-**Current milestone:** Define and validate the Game Design Document (GDD)  
-**Implementation status:** Not started
+**Phase:** Core-loop validation (roadmap step 3 of 6)  
+**Current milestone:** Tune pace, fairness and chase readability through playtests of the graybox prototype  
+**Implementation status:** Playable graybox prototype (placeholder shapes, no art or audio yet). See [playtest log](docs/playtest-log.md).
 
 ## Product vision
 
@@ -30,8 +30,9 @@ The project preserves the immediacy, humor, and escalating chase of the inspirat
 - [Core mechanics](docs/game-mechanics.md)
 - [Visual and audio guidelines](docs/visual-guidelines.md)
 - [Product decisions and open questions](docs/decisions-and-open-questions.md)
+- [Playtest log](docs/playtest-log.md)
 
-## Proposed technology (not yet implemented)
+## Technology
 
 - Phaser for 2D browser-game rendering and gameplay systems
 - TypeScript for application and game logic
@@ -39,7 +40,14 @@ The project preserves the immediacy, humor, and escalating chase of the inspirat
 - GitHub for source control and project documentation
 - Vercel as a potential hosting target
 
-Technology choices will be validated before implementation.
+Phaser, TypeScript and Vite are confirmed (see the decisions log). Vercel hosting is still a proposal.
+
+## Running locally
+
+```bash
+npm install
+npm run dev
+```
 
 ## Scope discipline
 
