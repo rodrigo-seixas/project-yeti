@@ -8,6 +8,7 @@ export function createProceduralModel(name) {
   if (name === 'tree') return createPine();
   if (name === 'rock') return createRock();
   if (name === 'mound') return createMound();
+  if (name.startsWith('skier')) return createSkier(name.split('-')[1] ?? 'straight');
   throw new Error(`Unknown procedural model: ${name}`);
 }
 
@@ -83,4 +84,58 @@ function createMound() {
   );
   mound.scale.set(1.5, 0.45, 1);
   return mound;
+}
+
+// Original skier seen from behind, skiing away from the camera.
+// Poses: straight, left, right (leaning into the turn) and crashed.
+function createSkier(pose) {
+  const body = new THREE.Group();
+  const jacket = flat(0xe06c4f);
+  const pants = flat(0x23394a);
+  const dark = flat(0x1b2731);
+
+  for (const side of [-1, 1]) {
+    const ski = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 1.3), flat(0xf2b134));
+    ski.position.set(side * 0.16, 0.02, -0.15);
+    body.add(ski);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.16), pants);
+    leg.position.set(side * 0.16, 0.3, 0);
+    leg.rotation.x = -0.25;
+    body.add(leg);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 4), dark);
+    pole.position.set(side * 0.38, 0.45, -0.05);
+    pole.rotation.x = 0.35;
+    pole.rotation.z = side * -0.15;
+    body.add(pole);
+  }
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.3), jacket);
+  torso.position.set(0, 0.78, 0.04);
+  torso.rotation.x = -0.35;
+  body.add(torso);
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), jacket);
+    arm.position.set(side * 0.3, 0.72, -0.05);
+    arm.rotation.x = 0.5;
+    body.add(arm);
+  }
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), flat(0xf1f4f6));
+  head.position.set(0, 1.12, -0.02);
+  body.add(head);
+  const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.07, 0.05), dark);
+  goggles.position.set(0, 1.12, -0.18);
+  body.add(goggles);
+
+  const skier = new THREE.Group();
+  skier.add(body);
+  if (pose === 'left' || pose === 'right') {
+    const side = pose === 'left' ? 1 : -1;
+    body.rotation.z = side * 0.32; // lean into the turn
+    body.rotation.y = side * 0.35; // skis point toward the turn
+  }
+  if (pose === 'crashed') {
+    body.rotation.x = -1.35; // fallen backwards in the snow
+    body.rotation.y = 0.5;
+    body.position.y = 0.2;
+  }
+  return skier;
 }

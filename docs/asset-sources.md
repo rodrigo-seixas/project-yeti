@@ -7,3 +7,4 @@ Every asset in the game must be listed here. Nothing may come from SkiFree.
 | Tree | `public/sprites/tree.png` | Procedural model `tree` in `tools/sprite-render/procedural-models.js`, made for this project | Project's own | |
 | Rock | `public/sprites/rock.png` | Procedural model `rock`, same file | Project's own | |
 | Snow mound | `public/sprites/mound.png` | Procedural model `mound`, same file | Project's own | Light blue so it reads as soft snow, not a hazard |
+| Skier (straight, left, right, crashed) | `public/sprites/skier-*.png` | Procedural model `skier-<pose>`, same file; original design | Project's own | Rendered with a fixed frame (`frameRadius` 1.0) so all poses share one scale |

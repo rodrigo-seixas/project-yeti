@@ -1,5 +1,6 @@
 // Renders a 3D model (procedural name or .glb/.gltf path) to a transparent PNG sprite.
-// Usage: node tools/sprite-render/render.mjs <model> <output.png> [size]
+// Usage: node tools/sprite-render/render.mjs <model> <output.png> [size] [frameRadius]
+// frameRadius fixes the camera frame so several poses of one model share the same scale.
 // Requires Playwright with Chromium available.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const [model, output, sizeArg] = process.argv.slice(2);
+const [model, output, sizeArg, frameArg] = process.argv.slice(2);
 if (!model || !output) {
   console.error('Usage: node tools/sprite-render/render.mjs <model> <output.png> [size]');
   process.exit(1);
@@ -35,7 +36,7 @@ try {
   await page.goto(`http://localhost:${port}/tools/sprite-render/render.html`);
   await page.waitForFunction(() => window.ready);
   const modelUrl = model.endsWith('.glb') || model.endsWith('.gltf') ? `/${model}` : model;
-  const dataUrl = await page.evaluate((args) => window.renderSprite(args), { model: modelUrl, size: Number(sizeArg ?? 256) });
+  const dataUrl = await page.evaluate((args) => window.renderSprite(args), { model: modelUrl, size: Number(sizeArg ?? 256), frameRadius: frameArg ? Number(frameArg) : undefined });
   await writeFile(output, Buffer.from(dataUrl.split(',')[1], 'base64'));
   console.log(`Wrote ${output}`);
 } finally {

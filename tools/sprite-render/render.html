@@ -16,7 +16,7 @@ import { createProceduralModel } from './procedural-models.js';
 // so all assets match the game's 2.5D perspective.
 const CAMERA_ELEVATION_DEG = 35;
 
-window.renderSprite = async ({ model, size }) => {
+window.renderSprite = async ({ model, size, frameRadius }) => {
   const object = model.endsWith('.glb') || model.endsWith('.gltf')
     ? (await new GLTFLoader().loadAsync(model)).scene
     : createProceduralModel(model);
@@ -30,7 +30,8 @@ window.renderSprite = async ({ model, size }) => {
 
   const box = new THREE.Box3().setFromObject(object);
   const center = box.getCenter(new THREE.Vector3());
-  const radius = box.getSize(new THREE.Vector3()).length() / 2;
+  // A fixed frame radius keeps several poses of one model at the same scale.
+  const radius = frameRadius ?? box.getSize(new THREE.Vector3()).length() / 2;
   const elevation = THREE.MathUtils.degToRad(CAMERA_ELEVATION_DEG);
   const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0.01, radius * 10);
   camera.position.set(center.x, center.y + Math.sin(elevation) * radius * 4, center.z + Math.cos(elevation) * radius * 4);

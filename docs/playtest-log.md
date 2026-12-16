@@ -56,3 +56,9 @@ Both aim at longer runs and more reason to chase the distance record. Neither le
 - Distance feels unrealistic: it grows far too fast (the HUD counts pixels as metres, ~245 "m/s").
 
 **Follow-up:** players lost track of how long their runs lasted, so the graybox HUD now shows a run timer (m:ss.d) under the distance. It freezes when the run ends. Score is still distance; the timer is a playtest aid.
+
+## 2026-12-16 — Session 4 (designer, low-poly obstacles)
+
+- Tree, rock and mound sprites: "very good". Depth sorting works.
+- Snow mound: acceptable for now, to be improved later (readability vs. snow).
+- Runs still cap around 26 s: with current mechanics the Yeti always wins around then. Designer wants this to change later; the parked ideas (Yeti slowed by obstacles, jump ramps) are the candidates. Kept out of the vertical slice to follow the roadmap order.
