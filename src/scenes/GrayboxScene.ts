@@ -12,7 +12,7 @@ const SAFE_DISTANCE_DURATION = 12_000;
 const OBSTACLE_INSET = 38;
 const OBSTACLES_PER_ROW = 2;
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
-// a gap of at least ~100px between obstacle edges, wide enough for the skier to pass.
+// a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
 const MIN_LANE_GAP = 0.5;
 const YETI_BASE_APPROACH_SPEED = 6;
 const YETI_APPROACH_RAMP = 0.8;

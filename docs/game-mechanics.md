@@ -32,7 +32,7 @@ For each obstacle, define visual bounds, collision bounds, spawn weight, and imp
 
 **Spawn fairness rules (graybox):**
 - Obstacles cover the full playable width; there is no safe lane along the edges.
-- Two obstacles per row, at least 0.5 lane units apart (at least about 100px between edges), so a row is never a wall.
+- Two obstacles per row, at least 0.5 lane units apart (about 90px between edges at the skier's row), so a row is never a wall.
 - Rows are about 230px apart, and the skier can move about 285px sideways between rows (about 135px while slowed), more than any single dodge requires.
 
 ## 4. Collision response
