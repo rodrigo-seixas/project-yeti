@@ -59,7 +59,7 @@ Answer two questions with the smallest possible build:
   - (b) Commission an artist for everything. Most consistent; costs money and time.
   - (c) AI text-to-3D tools for everything, then clean up in Blender. Fast; quality and licence terms vary by tool.
 - **Q2:** sprite resolution and number of rotation angles (likely 1 angle, since the camera is fixed).
-- **Q3:** audio source (free licensed library vs. generated vs. made by us).
+- **Q3 — Audio source: resolved 2026-12-16.** Synthesised in code (Web Audio), consistent with the own-assets decision.
 
 ## Tasks (small, reviewable)
 
@@ -68,8 +68,8 @@ Answer two questions with the smallest possible build:
 3. ~~Trees, rocks and mound in the game.~~ Done with our own procedural models.
 4. ~~Skier with lean poses.~~ Done: straight, left, right and crashed poses.
 5. ~~Yeti run + catch.~~ Done: two-frame run cycle, catch pose, grows when close to the camera.
-6. Slope look.
-7. Three sounds.
+6. ~~Slope look.~~ Done: atmospheric gradient, soft snowbanks, decorative forest outside the slope (no collision, hazy tint), HUD panels.
+7. ~~Three sounds.~~ Done: crash, Yeti warning (when pursuit starts), capture, synthesised with Web Audio.
 8. Asset sources and licences doc.
 9. Measure performance.
 10. Playtest and record results.

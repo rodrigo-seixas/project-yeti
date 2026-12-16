@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playCapture, playCrash, playYetiWarning } from '../audio/sfx';
 
 const GAME_WIDTH = 960;
 const GAME_HEIGHT = 540;
@@ -62,6 +63,7 @@ export class GrayboxScene extends Phaser.Scene {
   private distance = 0;
   private snowLines: Phaser.GameObjects.Line[] = [];
   private obstacles: Obstacle[] = [];
+  private forest: { display: Phaser.GameObjects.Image; lane: number; baseScale: number }[] = [];
   private obstacleTimer!: Phaser.Time.TimerEvent;
   private isRunning = true;
   private slowedUntil = 0;
@@ -88,6 +90,7 @@ export class GrayboxScene extends Phaser.Scene {
     this.distance = 0;
     this.snowLines = [];
     this.obstacles = [];
+    this.forest = [];
     this.isRunning = true;
     this.slowedUntil = 0;
     this.yetiState = 'distant';
@@ -101,6 +104,9 @@ export class GrayboxScene extends Phaser.Scene {
     this.skier.setScale(SKIER_SPRITE_WIDTH / this.skier.width);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
+    // Translucent panels keep the HUD readable over the scenery.
+    this.add.rectangle(16, 14, 300, 108, 0xf4f9fc, 0.82).setOrigin(0, 0).setDepth(HUD_DEPTH - 1);
+    this.add.rectangle(GAME_WIDTH - 16, 14, 470, 72, 0xf4f9fc, 0.82).setOrigin(1, 0).setDepth(HUD_DEPTH - 1);
     this.distanceLabel = this.add.text(28, 24, 'DISTÂNCIA 0 m', {
       color: '#193547', fontFamily: 'monospace', fontSize: '24px', fontStyle: 'bold',
     }).setDepth(HUD_DEPTH);
@@ -120,6 +126,7 @@ export class GrayboxScene extends Phaser.Scene {
     this.yetiBaseScale = YETI_SPRITE_WIDTH / this.yeti.width;
     this.yeti.setVisible(false);
     this.runStartedAt = this.time.now;
+    this.time.addEvent({ delay: 320, callback: this.spawnForest, callbackScope: this, loop: true });
     this.obstacleTimer = this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
   }
 
@@ -142,6 +149,7 @@ export class GrayboxScene extends Phaser.Scene {
     this.timeLabel.setText(`TEMPO ${this.formatRunTime(time - this.runStartedAt)}`);
     this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
     this.moveSnowLines(downhillAmount);
+    this.moveForest(downhillAmount);
     this.moveObstacles(downhillAmount, time);
     if (!this.isRunning) return;
     this.updateYeti(time, step);
@@ -149,26 +157,69 @@ export class GrayboxScene extends Phaser.Scene {
 
   private drawSlope(): void {
     // Draw the slope from the same widths used for steering limits, so the visible snow matches the playable area.
+    // Horizontal bands fade from a hazy blue far away to bright white near the camera (atmospheric depth).
+    const slope = this.add.graphics();
+    const bands = 24;
+    const far = Phaser.Display.Color.ValueToColor(0xdde9f1);
+    const near = Phaser.Display.Color.ValueToColor(0xfbfdff);
+    for (let band = 0; band < bands; band += 1) {
+      const top = (band / bands) * GAME_HEIGHT;
+      const bottom = ((band + 1) / bands) * GAME_HEIGHT;
+      const mix = Phaser.Display.Color.Interpolate.ColorWithColor(far, near, bands - 1, band);
+      slope.fillStyle(Phaser.Display.Color.GetColor(mix.r, mix.g, mix.b));
+      slope.fillPoints([
+        new Phaser.Math.Vector2(this.slopeLeftAt(top, 0), top),
+        new Phaser.Math.Vector2(this.slopeRightAt(top, 0), top),
+        new Phaser.Math.Vector2(this.slopeRightAt(bottom, 0), bottom + 1),
+        new Phaser.Math.Vector2(this.slopeLeftAt(bottom, 0), bottom + 1),
+      ], true);
+    }
+    // Soft snowbanks along the edges instead of a hard line.
     const topLeft = this.slopeLeftAt(0, 0);
     const topRight = this.slopeRightAt(0, 0);
     const bottomLeft = this.slopeLeftAt(GAME_HEIGHT, 0);
     const bottomRight = this.slopeRightAt(GAME_HEIGHT, 0);
-    const slope = this.add.graphics();
-    slope.fillStyle(0xf9fcff);
-    slope.fillPoints([
-      new Phaser.Math.Vector2(topLeft, 0),
-      new Phaser.Math.Vector2(topRight, 0),
-      new Phaser.Math.Vector2(bottomRight, GAME_HEIGHT),
-      new Phaser.Math.Vector2(bottomLeft, GAME_HEIGHT),
-    ], true);
-    slope.lineStyle(4, 0x9bbdca);
+    slope.lineStyle(12, 0xc9dce7, 0.9);
     slope.lineBetween(topLeft, 0, bottomLeft, GAME_HEIGHT);
     slope.lineBetween(topRight, 0, bottomRight, GAME_HEIGHT);
+    slope.lineStyle(3, 0x9bbdca);
+    slope.lineBetween(topLeft - 6, 0, bottomLeft - 6, GAME_HEIGHT);
+    slope.lineBetween(topRight + 6, 0, bottomRight + 6, GAME_HEIGHT);
+  }
+
+  /** Decorative pines outside the slope: no collision, they only add depth and speed. */
+  private spawnForest(): void {
+    if (!this.isRunning) return;
+    for (const side of [-1, 1]) {
+      // Lane here is measured on the full slope width, so |lane| > 1.15 is always off the snow.
+      const lane = side * Phaser.Math.FloatBetween(1.15, 2.1);
+      const y = -60;
+      // Muted, hazy tint keeps scenery visually apart from the obstacles that end a run.
+      const tree = this.add.image(this.forestX(lane, y), y, 'tree').setOrigin(0.5, 0.8).setTint(0x7d95a3).setAlpha(0.75);
+      this.forest.push({ display: tree, lane, baseScale: (OBSTACLE_SPRITES.tree.width * Phaser.Math.FloatBetween(0.8, 1.2)) / tree.width });
+    }
+  }
+
+  private forestX(lane: number, y: number): number {
+    return GAME_WIDTH / 2 + lane * this.slopeHalfWidthAt(y);
+  }
+
+  private moveForest(amount: number): void {
+    this.forest = this.forest.filter((tree) => {
+      tree.display.y += amount * this.depthScaleAt(tree.display.y);
+      if (tree.display.y > GAME_HEIGHT + 80) {
+        tree.display.destroy();
+        return false;
+      }
+      tree.display.x = this.forestX(tree.lane, tree.display.y);
+      tree.display.setScale(this.depthScaleAt(tree.display.y) * tree.baseScale).setDepth(tree.display.y);
+      return true;
+    });
   }
 
   private createSnowLines(): void {
     for (let index = 0; index < 12; index += 1) {
-      const line = this.add.line(0, 0, 0, 0, 0, 0xbed6e1, 0.75).setLineWidth(2);
+      const line = this.add.line(0, 0, 0, 0, 0, 0xbed6e1, 0.4).setLineWidth(2);
       line.setData('y', index * 58 - 20);
       this.snowLines.push(line);
       this.positionSnowLine(line);
@@ -238,6 +289,7 @@ export class GrayboxScene extends Phaser.Scene {
         return false;
       }
 
+      this.playSound(playCrash);
       this.endRun('COLISÃO!  ESPAÇO PARA RECOMEÇAR');
       return true;
     });
@@ -276,14 +328,22 @@ export class GrayboxScene extends Phaser.Scene {
       this.yetiState = 'approaching';
       this.chaseLabel.setText('YETI APROXIMANDO');
     } else {
+      if (this.yetiState !== 'pursuing') this.playSound(playYetiWarning);
       this.yetiState = 'pursuing';
       this.chaseLabel.setText('YETI EM PERSEGUIÇÃO').setColor('#8d3d2d');
     }
 
     if (this.yetiState === 'pursuing' && Phaser.Math.Distance.Between(this.skier.x, this.skier.y, this.yeti.x, this.yeti.y) < 47) {
       this.yeti.setTexture('yeti-catch');
+      this.playSound(playCapture);
       this.endRun('O YETI PEGOU VOCÊ  •  ESPAÇO PARA RECOMEÇAR');
     }
+  }
+
+  private playSound(sound: (context: AudioContext) => void): void {
+    // Web Audio only: browsers without it (or a locked context) simply stay silent.
+    const manager = this.sound as Phaser.Sound.WebAudioSoundManager;
+    if (manager.context && manager.context.state === 'running') sound(manager.context);
   }
 
   private positionSnowLine(line: Phaser.GameObjects.Line): void {
