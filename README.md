@@ -4,6 +4,8 @@
 
 Project Yeti é um jogo arcade de esqui para o navegador, com visual 2.5D em low-poly. Você desce uma montanha sem fim, desvia de árvores e pedras e tenta ir o mais longe possível antes que o Yeti te alcance.
 
+**[▶ Jogar agora no navegador](https://rodrigo-seixas.github.io/project-yeti/)** (computador com teclado)
+
 ![Uma corrida no Project Yeti: o esquiador desvia de obstáculos até o Yeti alcançá-lo](docs/media/perseguicao.gif)
 
 ## Por que este jogo existe
