@@ -31,4 +31,5 @@ Confirmed decision: low-poly 3D models are rendered offline to 2D sprites for Ph
 ## Open points
 
 - Rotation angles: one angle is enough while the camera is fixed (Q2 in spec 001).
-- Animated characters (skier lean, Yeti run) will need several renders per model; the same command with a pose parameter is the likely next step.
+- **Poses:** a model name can carry a pose (`skier-left`). Pass a fixed `frameRadius` so every pose of one model renders at the same scale:
+  `for pose in straight left right crashed; do node tools/sprite-render/render.mjs skier-$pose public/sprites/skier-$pose.png 256 1.0; done`

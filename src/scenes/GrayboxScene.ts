@@ -13,6 +13,10 @@ const SLOWDOWN_DURATION = 850;
 const SAFE_DISTANCE_DURATION = 12_000;
 type ObstacleKind = 'tree' | 'rock' | 'mound';
 
+const SKIER_POSES = ['straight', 'left', 'right', 'crashed'] as const;
+// On-screen width of the straight skier sprite; all poses share this scale.
+const SKIER_SPRITE_WIDTH = 44;
+
 const OBSTACLE_INSET = 38;
 // HUD text always draws above the world, which is depth-sorted by screen y.
 const HUD_DEPTH = 10_000;
@@ -46,7 +50,7 @@ interface Obstacle {
 }
 
 export class GrayboxScene extends Phaser.Scene {
-  private skier!: Phaser.GameObjects.Polygon;
+  private skier!: Phaser.GameObjects.Image;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private distanceLabel!: Phaser.GameObjects.Text;
   private timeLabel!: Phaser.GameObjects.Text;
@@ -69,6 +73,7 @@ export class GrayboxScene extends Phaser.Scene {
   preload(): void {
     // Pre-rendered low-poly sprite (see docs/asset-pipeline.md).
     for (const kind of Object.keys(OBSTACLE_SPRITES)) this.load.image(kind, `sprites/${kind}.png`);
+    for (const pose of SKIER_POSES) this.load.image(`skier-${pose}`, `sprites/skier-${pose}.png`);
   }
 
   init(): void {
@@ -85,9 +90,8 @@ export class GrayboxScene extends Phaser.Scene {
     this.drawSlope();
     this.createSnowLines();
 
-    this.skier = this.add.polygon(GAME_WIDTH / 2, SKIER_Y, [0, -22, 15, 18, 0, 11, -15, 18], 0xe06c4f)
-      .setStrokeStyle(3, 0x193547)
-      .setDepth(SKIER_Y);
+    this.skier = this.add.image(GAME_WIDTH / 2, SKIER_Y, 'skier-straight').setOrigin(0.5, 0.7).setDepth(SKIER_Y);
+    this.skier.setScale(SKIER_SPRITE_WIDTH / this.skier.width);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.distanceLabel = this.add.text(28, 24, 'DISTÂNCIA 0 m', {
@@ -122,7 +126,7 @@ export class GrayboxScene extends Phaser.Scene {
     const isSlowed = time < this.slowedUntil;
     const speedMultiplier = isSlowed ? 0.48 : 1;
     this.skier.x = Phaser.Math.Clamp(this.skier.x + direction * SKIER_SPEED * speedMultiplier * step, this.slopeLeftAt(SKIER_Y, 20), this.slopeRightAt(SKIER_Y, 20));
-    this.skier.rotation = direction * 0.18;
+    this.skier.setTexture(direction < 0 ? 'skier-left' : direction > 0 ? 'skier-right' : 'skier-straight');
 
     const downhillAmount = DOWNHILL_SPEED * speedMultiplier * step;
     this.distance += downhillAmount;
@@ -243,7 +247,7 @@ export class GrayboxScene extends Phaser.Scene {
     this.isRunning = false;
     this.obstacleTimer.paused = true;
     this.statusLabel.setText(message).setFontSize(18).setColor('#8d3d2d');
-    this.skier.setFillStyle(0x6e7880);
+    this.skier.setTexture('skier-crashed');
   }
 
   private updateYeti(time: number, step: number): void {

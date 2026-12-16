@@ -66,7 +66,7 @@ Answer two questions with the smallest possible build:
 1. ~~Decide Q1 (asset source).~~ Done: CC0 packs + our own skier and Yeti.
 2. ~~Pipeline spike with one tree: model → render → sprite → in game. Document the steps.~~ Done with a procedural placeholder tree; see `docs/asset-pipeline.md`. Swap for the CC0 tree when the pack is available.
 3. ~~Trees, rocks and mound in the game.~~ Done with our own procedural models.
-4. Skier with lean poses.
+4. ~~Skier with lean poses.~~ Done: straight, left, right and crashed poses.
 5. Yeti run + catch.
 6. Slope look.
 7. Three sounds.
