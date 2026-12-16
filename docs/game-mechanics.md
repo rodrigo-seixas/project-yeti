@@ -9,7 +9,7 @@ This document expands the proposed core loop. Values are intentionally qualitati
 
 - The skier moves downhill automatically.
 - The player steers horizontally using left/right keyboard input.
-- Steering should feel immediate but have enough easing to communicate skiing rather than cursor movement.
+- **Confirmed:** steering is direct, with no momentum or inertia in the MVP. Playtest 1 settled lateral speed around 300 px/s (see `playtest-log.md`).
 - Movement is constrained to the playable course; boundaries must be communicated visually.
 - Any braking, jumping, or trick system is deferred until the basic steering loop feels good.
 
@@ -86,7 +86,7 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 
 ## 10. Prototype questions
 
-- Does direct horizontal steering feel right, or should the skier have inertia?
+- ~~Does direct horizontal steering feel right, or should the skier have inertia?~~ Resolved: direct steering, no inertia.
 - Should the Yeti appear after a fixed delay, at a distance milestone, or adapt to player performance?
 - Does a collision slow the skier, create a brief stun, or simply increase pursuit pressure?
-- Is the game better with one-hit capture at Yeti contact, or a short final escape window?
+- ~~Is the game better with one-hit capture at Yeti contact, or a short final escape window?~~ Resolved: capture is inevitable in the MVP, no escape window.

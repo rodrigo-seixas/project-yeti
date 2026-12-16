@@ -22,5 +22,5 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 - **Speed boost:** does an active way to gain distance increase tension and sense of control? Test only after the base loop is validated, and only if "nothing to do when the Yeti is close" shows up in playtests.
 
 ### Known issues
-- Drawn slope narrows downward while the playable area widens: the skier can leave the drawn snow.
+- ~~Drawn slope narrows downward while the playable area widens: the skier can leave the drawn snow.~~ Fixed: the slope is drawn from the steering limits.
 - Distance label counts pixels as metres.

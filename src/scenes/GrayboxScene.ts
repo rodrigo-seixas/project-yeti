@@ -103,16 +103,22 @@ export class GrayboxScene extends Phaser.Scene {
   }
 
   private drawSlope(): void {
+    // Draw the slope from the same widths used for steering limits, so the visible snow matches the playable area.
+    const topLeft = this.slopeLeftAt(0, 0);
+    const topRight = this.slopeRightAt(0, 0);
+    const bottomLeft = this.slopeLeftAt(GAME_HEIGHT, 0);
+    const bottomRight = this.slopeRightAt(GAME_HEIGHT, 0);
     const slope = this.add.graphics();
     slope.fillStyle(0xf9fcff);
-    slope.fillTriangle(
-      (GAME_WIDTH - SLOPE_TOP_WIDTH) / 2, 0,
-      (GAME_WIDTH + SLOPE_TOP_WIDTH) / 2, 0,
-      GAME_WIDTH / 2, GAME_HEIGHT,
-    );
+    slope.fillPoints([
+      new Phaser.Math.Vector2(topLeft, 0),
+      new Phaser.Math.Vector2(topRight, 0),
+      new Phaser.Math.Vector2(bottomRight, GAME_HEIGHT),
+      new Phaser.Math.Vector2(bottomLeft, GAME_HEIGHT),
+    ], true);
     slope.lineStyle(4, 0x9bbdca);
-    slope.lineBetween((GAME_WIDTH - SLOPE_TOP_WIDTH) / 2, 0, GAME_WIDTH / 2, GAME_HEIGHT);
-    slope.lineBetween((GAME_WIDTH + SLOPE_TOP_WIDTH) / 2, 0, GAME_WIDTH / 2, GAME_HEIGHT);
+    slope.lineBetween(topLeft, 0, bottomLeft, GAME_HEIGHT);
+    slope.lineBetween(topRight, 0, bottomRight, GAME_HEIGHT);
   }
 
   private createSnowLines(): void {
