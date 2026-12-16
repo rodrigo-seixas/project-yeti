@@ -24,3 +24,11 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 ### Known issues
 - ~~Drawn slope narrows downward while the playable area widens: the skier can leave the drawn snow.~~ Fixed: the slope is drawn from the steering limits.
 - Distance label counts pixels as metres.
+- ~~Safe lane: obstacles only spawned in the central strip, so holding ← or → avoided every obstacle (only the Yeti ended the run, ~24s).~~ Fixed 2026-12-16: obstacles use a lane position across the full slope width; two obstacles per row with a minimum gap so the skier can always pass. Automated check holding ←: 6 of 6 runs now end on an obstacle between ~6s and ~13s.
+
+## 2026-12-16 — Session 2 (designer playtest)
+
+- Obstacle distribution across the full width: better.
+- With the widening (perspective) slope, obstacles drifted sideways as they came down and felt like they were "coming at" the player instead of the player skiing past them.
+- Tried a straight corridor (constant width): felt worse and too close to a flat top-down skiing game. Rejected: the trapezoid slope is the intended 2.5D look.
+- Fix kept: trapezoid slope with consistent depth cues. Obstacles and snow lines are smaller and slower far up the slope and reach full size and speed at the skier's row, so the sideways spread reads as perspective. Collision at the skier's row is unchanged.

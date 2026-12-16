@@ -19,6 +19,7 @@ This document expands the proposed core loop. Values are intentionally qualitati
 - Scroll terrain and scenery toward the player to imply downhill movement.
 - Separate gameplay-relevant objects from decorative scenery.
 - Use parallax sparingly; it must not imply incorrect collision positions.
+- **Graybox depth cues:** the slope is a trapezoid (narrow far, wide near). Objects scale and speed up with the slope width, reaching full size and speed at the skier's row, so lateral spread reads as depth rather than as objects moving on their own.
 
 ## 3. Obstacles
 
@@ -28,6 +29,11 @@ Initial candidates:
 - Snow mounds: terrain hazards that may slow or interrupt the skier.
 
 For each obstacle, define visual bounds, collision bounds, spawn weight, and impact result. Decorative foliage should not unexpectedly collide.
+
+**Spawn fairness rules (graybox):**
+- Obstacles cover the full playable width; there is no safe lane along the edges.
+- Two obstacles per row, at least 0.5 lane units apart (about 90px between edges at the skier's row), so a row is never a wall.
+- Rows are about 230px apart, and the skier can move about 285px sideways between rows (about 135px while slowed), more than any single dodge requires.
 
 ## 4. Collision response
 
