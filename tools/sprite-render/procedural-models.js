@@ -9,6 +9,7 @@ export function createProceduralModel(name) {
   if (name === 'rock') return createRock();
   if (name === 'mound') return createMound();
   if (name.startsWith('skier')) return createSkier(name.split('-')[1] ?? 'straight');
+  if (name.startsWith('yeti')) return createYeti(name.split('-')[1] ?? 'run1');
   throw new Error(`Unknown procedural model: ${name}`);
 }
 
@@ -138,4 +139,63 @@ function createSkier(pose) {
     body.position.y = 0.2;
   }
   return skier;
+}
+
+// Original Yeti design: a hulking, icy blue-grey creature with a shaggy back ridge and
+// curved dark horns, seen from behind as it chases the skier down the slope.
+// Poses: run1 / run2 (alternating stride) and catch (arms raised over the head).
+function createYeti(pose) {
+  const fur = flat(0xa3b7c7);
+  const furShade = flat(0x7790a4);
+  const skin = flat(0x4a5d70);
+  const horn = flat(0x2b2f3a);
+  const yeti = new THREE.Group();
+
+  const body = new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(0.7, 0), 0.18, 21), fur);
+  body.scale.set(1.15, 1.05, 0.85);
+  body.position.y = 1.15;
+  yeti.add(body);
+  // Shaggy ridge of fur along the back.
+  for (let index = 0; index < 4; index += 1) {
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 5), furShade);
+    tuft.position.set(0, 1.55 - index * 0.25, 0.5 - index * 0.04);
+    tuft.rotation.x = 1.1;
+    yeti.add(tuft);
+  }
+  const head = new THREE.Mesh(jitter(new THREE.DodecahedronGeometry(0.33, 0), 0.15, 9), fur);
+  head.position.set(0, 1.95, -0.08);
+  yeti.add(head);
+  for (const side of [-1, 1]) {
+    const hornMesh = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.4, 5), horn);
+    hornMesh.position.set(side * 0.28, 2.18, -0.05);
+    hornMesh.rotation.z = side * -0.7;
+    yeti.add(hornMesh);
+  }
+
+  const stride = pose === 'run2' ? -1 : 1;
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.7, 0.34), furShade);
+    leg.position.set(side * 0.35, 0.38, side * stride * 0.18);
+    leg.rotation.x = side * stride * 0.35;
+    yeti.add(leg);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.46), skin);
+    foot.position.set(side * 0.35, 0.06, side * stride * 0.25 - 0.06);
+    yeti.add(foot);
+
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.85, 0.3), fur);
+    const hand = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), skin);
+    if (pose === 'catch') {
+      arm.position.set(side * 0.78, 1.95, -0.1);
+      arm.rotation.z = side * -0.45;
+      hand.position.set(side * 0.98, 2.38, -0.15);
+    } else {
+      arm.position.set(side * 0.85, 1.05, -side * stride * 0.2);
+      arm.rotation.x = -side * stride * 0.5;
+      arm.rotation.z = side * 0.25;
+      hand.position.set(side * 0.95, 0.62, -side * stride * 0.4);
+    }
+    yeti.add(arm);
+    yeti.add(hand);
+  }
+  return yeti;
 }

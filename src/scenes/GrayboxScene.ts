@@ -17,6 +17,11 @@ const SKIER_POSES = ['straight', 'left', 'right', 'crashed'] as const;
 // On-screen width of the straight skier sprite; all poses share this scale.
 const SKIER_SPRITE_WIDTH = 44;
 
+const YETI_POSES = ['run1', 'run2', 'catch'] as const;
+const YETI_SPRITE_WIDTH = 84;
+// Time per running frame; two frames alternate to suggest a stride.
+const YETI_STRIDE_MS = 160;
+
 const OBSTACLE_INSET = 38;
 // HUD text always draws above the world, which is depth-sorted by screen y.
 const HUD_DEPTH = 10_000;
@@ -62,7 +67,8 @@ export class GrayboxScene extends Phaser.Scene {
   private slowedUntil = 0;
   private statusLabel!: Phaser.GameObjects.Text;
   private chaseLabel!: Phaser.GameObjects.Text;
-  private yeti!: Phaser.GameObjects.Rectangle;
+  private yeti!: Phaser.GameObjects.Image;
+  private yetiBaseScale = 1;
   private yetiState: YetiState = 'distant';
   private runStartedAt = 0;
 
@@ -74,6 +80,7 @@ export class GrayboxScene extends Phaser.Scene {
     // Pre-rendered low-poly sprite (see docs/asset-pipeline.md).
     for (const kind of Object.keys(OBSTACLE_SPRITES)) this.load.image(kind, `sprites/${kind}.png`);
     for (const pose of SKIER_POSES) this.load.image(`skier-${pose}`, `sprites/skier-${pose}.png`);
+    for (const pose of YETI_POSES) this.load.image(`yeti-${pose}`, `sprites/yeti-${pose}.png`);
   }
 
   init(): void {
@@ -109,7 +116,8 @@ export class GrayboxScene extends Phaser.Scene {
     this.chaseLabel = this.add.text(GAME_WIDTH - 28, 58, 'YETI DISTANTE', {
       color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
     }).setOrigin(1, 0).setDepth(HUD_DEPTH);
-    this.yeti = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT + 46, 64, 72, 0x59636d).setStrokeStyle(4, 0x28343d);
+    this.yeti = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT + 46, 'yeti-run1').setOrigin(0.5, 0.6);
+    this.yetiBaseScale = YETI_SPRITE_WIDTH / this.yeti.width;
     this.yeti.setVisible(false);
     this.runStartedAt = this.time.now;
     this.obstacleTimer = this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
@@ -259,6 +267,9 @@ export class GrayboxScene extends Phaser.Scene {
     const approachSpeed = YETI_BASE_APPROACH_SPEED + Math.min(pursuitElapsed / 1_000, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
     this.yeti.y -= approachSpeed * step;
     this.yeti.setDepth(this.yeti.y);
+    // Closer to the camera means bigger: the Yeti shrinks to normal size as it reaches the skier's row.
+    this.yeti.setScale(this.yetiBaseScale * this.depthScaleAt(this.yeti.y));
+    this.yeti.setTexture(Math.floor(time / YETI_STRIDE_MS) % 2 === 0 ? 'yeti-run1' : 'yeti-run2');
     this.yeti.x = Phaser.Math.Linear(this.yeti.x, this.skier.x, Math.min(step * 1.8, 1));
 
     if (this.yeti.y > SKIER_Y + 108) {
@@ -270,6 +281,7 @@ export class GrayboxScene extends Phaser.Scene {
     }
 
     if (this.yetiState === 'pursuing' && Phaser.Math.Distance.Between(this.skier.x, this.skier.y, this.yeti.x, this.yeti.y) < 47) {
+      this.yeti.setTexture('yeti-catch');
       this.endRun('O YETI PEGOU VOCÊ  •  ESPAÇO PARA RECOMEÇAR');
     }
   }
