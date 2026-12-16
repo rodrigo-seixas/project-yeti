@@ -71,5 +71,5 @@ Answer two questions with the smallest possible build:
 6. ~~Slope look.~~ Done: atmospheric gradient, soft snowbanks, decorative forest outside the slope (no collision, hazy tint), HUD panels.
 7. ~~Three sounds.~~ Done: crash, Yeti warning (when pursuit starts), capture, synthesised with Web Audio.
 8. Asset sources and licences doc.
-9. Measure performance.
+9. ~~Measure performance.~~ Done on Chromium: ~60 fps, load ≈1 s estimated; Firefox/Edge still to confirm (see `docs/performance.md`).
 10. Playtest and record results.
