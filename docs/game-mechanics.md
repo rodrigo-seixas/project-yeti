@@ -26,7 +26,7 @@ This document expands the proposed core loop. Values are intentionally qualitati
 Initial candidates:
 - Trees: fixed, high-contrast obstacles.
 - Rocks: lower, broader silhouettes.
-- Snow mounds: terrain hazards that may slow or interrupt the skier.
+- Snow mounds: terrain hazards that may slow or interrupt the skier. While slowed, the Yeti keeps its pace and closes in faster (+25 px/s), so a mound costs ground in the chase.
 
 For each obstacle, define visual bounds, collision bounds, spawn weight, and impact result. Decorative foliage should not unexpectedly collide.
 

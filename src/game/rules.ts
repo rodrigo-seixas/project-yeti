@@ -7,6 +7,10 @@ export const SAFE_DISTANCE_DURATION_MS = 12_000;
 export const YETI_BASE_APPROACH_SPEED = 6;
 export const YETI_APPROACH_RAMP = 0.8;
 export const YETI_RAMP_CAP_SECONDS = 25;
+// Extra approach speed while the skier is slowed by a snow mound: the Yeti keeps running at
+// full pace, so the mound costs the player ground instead of slowing the whole chase.
+// One mound (~0.85 s) gives the Yeti ~21 px, roughly 2–3 s of normal chase.
+export const YETI_MOUND_BONUS_SPEED = 25;
 
 export const OBSTACLES_PER_ROW = 2;
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
@@ -39,9 +43,13 @@ export function pickRowLanes(random: () => number, count = OBSTACLES_PER_ROW, mi
   return lanes;
 }
 
-/** Yeti approach speed (px/s) for a run time; 0 during the safe opening. */
-export function yetiApproachSpeed(runElapsedMs: number): number {
+/**
+ * Yeti approach speed (px/s) for a run time; 0 during the safe opening.
+ * While the skier is slowed by a mound, the Yeti closes in faster.
+ */
+export function yetiApproachSpeed(runElapsedMs: number, isSkierSlowed = false): number {
   if (runElapsedMs < SAFE_DISTANCE_DURATION_MS) return 0;
   const pursuitSeconds = (runElapsedMs - SAFE_DISTANCE_DURATION_MS) / 1_000;
-  return YETI_BASE_APPROACH_SPEED + Math.min(pursuitSeconds, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
+  const baseSpeed = YETI_BASE_APPROACH_SPEED + Math.min(pursuitSeconds, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
+  return isSkierSlowed ? baseSpeed + YETI_MOUND_BONUS_SPEED : baseSpeed;
 }

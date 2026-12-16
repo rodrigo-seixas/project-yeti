@@ -165,7 +165,7 @@ export class RunScene extends Phaser.Scene {
     this.moveForest(downhillAmount);
     this.moveObstacles(downhillAmount);
     if (!this.isRunning) return;
-    this.updateYeti(step);
+    this.updateYeti(step, isSlowed);
   }
 
   private setPaused(paused: boolean): void {
@@ -355,8 +355,8 @@ export class RunScene extends Phaser.Scene {
     this.add.container(0, 0, items).setDepth(HUD_DEPTH + 10);
   }
 
-  private updateYeti(step: number): void {
-    const approachSpeed = yetiApproachSpeed(this.runElapsed);
+  private updateYeti(step: number, isSkierSlowed: boolean): void {
+    const approachSpeed = yetiApproachSpeed(this.runElapsed, isSkierSlowed);
     if (approachSpeed === 0) return;
 
     this.yeti.setVisible(true);
