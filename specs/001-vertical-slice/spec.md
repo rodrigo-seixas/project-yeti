@@ -54,7 +54,7 @@ Answer two questions with the smallest possible build:
 
 ## Open questions
 
-- **Q1 — Asset source (needs decision):** where do the models come from?
+- **Q1 — Asset source: decided 2026-12-16 → option (a).** Free CC0 low-poly packs for trees, rocks and mound (licence checked and recorded per pack); original skier and Yeti modelled by us in Blender with AI help. Can be replaced by commissioned art later.
   - (a) Free CC0 low-poly packs for trees/rocks/mound, plus original skier and Yeti made by us in Blender with AI help. Cheapest; licence must be checked pack by pack.
   - (b) Commission an artist for everything. Most consistent; costs money and time.
   - (c) AI text-to-3D tools for everything, then clean up in Blender. Fast; quality and licence terms vary by tool.
@@ -63,7 +63,7 @@ Answer two questions with the smallest possible build:
 
 ## Tasks (small, reviewable)
 
-1. Decide Q1 (asset source).
+1. ~~Decide Q1 (asset source).~~ Done: CC0 packs + our own skier and Yeti.
 2. Pipeline spike with one tree: model → render → sprite → in game. Document the steps.
 3. Trees, rocks and mound in the game.
 4. Skier with lean poses.
