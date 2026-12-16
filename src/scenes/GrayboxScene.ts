@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 
 const GAME_WIDTH = 960;
 const GAME_HEIGHT = 540;
-const SLOPE_TOP_WIDTH = 410;
-const SLOPE_BOTTOM_WIDTH = 900;
+const SLOPE_TOP_WIDTH = 720;
+const SLOPE_BOTTOM_WIDTH = 720;
 const SKIER_Y = 400;
 const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
@@ -12,7 +12,7 @@ const SAFE_DISTANCE_DURATION = 12_000;
 const OBSTACLE_INSET = 38;
 const OBSTACLES_PER_ROW = 2;
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
-// a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
+// a gap of at least ~100px between obstacle edges, wide enough for the skier to pass.
 const MIN_LANE_GAP = 0.5;
 const YETI_BASE_APPROACH_SPEED = 6;
 const YETI_APPROACH_RAMP = 0.8;

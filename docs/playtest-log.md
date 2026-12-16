@@ -24,4 +24,9 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 ### Known issues
 - ~~Drawn slope narrows downward while the playable area widens: the skier can leave the drawn snow.~~ Fixed: the slope is drawn from the steering limits.
 - Distance label counts pixels as metres.
-- ~~Safe lane: obstacles only spawned in the central strip, so holding ← or → avoided every obstacle (only the Yeti ended the run, ~24s).~~ Fixed 2026-12-16: obstacles use a lane position across the full slope width and follow its perspective; two obstacles per row with a minimum gap so the skier can always pass. Automated check holding ←: 6 of 6 runs now end on an obstacle between ~6s and ~13s.
+- ~~Safe lane: obstacles only spawned in the central strip, so holding ← or → avoided every obstacle (only the Yeti ended the run, ~24s).~~ Fixed 2026-12-16: obstacles use a lane position across the full slope width; two obstacles per row with a minimum gap so the skier can always pass. Automated check holding ←: 6 of 6 runs now end on an obstacle between ~6s and ~13s.
+
+## 2026-12-16 — Session 2 (designer playtest)
+
+- Obstacle distribution across the full width: better.
+- With the widening (perspective) slope, obstacles drifted sideways as they came down and felt like they were "coming at" the player instead of the player skiing past them. Fix: the graybox slope is now a straight corridor (constant width), so obstacles move straight down. Perspective stays a presentation concern for the art phase, in line with the confirmed 2D gameplay plane.
