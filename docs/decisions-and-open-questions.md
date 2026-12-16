@@ -21,6 +21,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP input | **Confirmed (2026-12-16):** keyboard only (desktop-first); touch is revisited only after the core loop is validated |
 | MVP performance target | **Confirmed (2026-12-16):** stable 60 fps on current desktop Chrome, Edge and Firefox; initial load under 3 s. To be measured before the release candidate |
 | Vertical slice asset source | **Confirmed (2026-12-16, revised same day):** obstacles are our own procedural low-poly models rendered with `tools/sprite-render` (Rodrigo approved the tree). CC0 packs stay as a fallback. Skier and Yeti are original models |
+| Next step after vertical slice | **Confirmed (2026-12-16):** complete the MVP (spec 002: menus, persisted best score, pause, tests) before new mechanics; the best-score playtest decides how urgent the parked mechanics are |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
