@@ -14,6 +14,7 @@ This log distinguishes confirmed direction from proposals that still require use
 | MVP collision model | **Confirmed:** trees and rocks end the run; snow mounds cause a brief slowdown |
 | MVP Yeti pacing | **Confirmed:** a short safe opening distance, then progressively increasing pursuit pressure |
 | MVP gameplay model | **Confirmed:** 2D movement and collision plane beneath the fixed perspective/isometric camera; no true isometric coordinate system |
+| MVP Yeti escape | **Confirmed (2026-12-16, after playtest 1):** no escape once the Yeti reaches the player; capture is inevitable and the score measures how long the player survived. A speed boost remains a post-validation hypothesis (see `playtest-log.md`) |
 | Platform | Browser |
 | Role of AI | Assist development only; no AI runtime is required in the game |
 | Initial repository | Private GitHub repository |
@@ -40,7 +41,7 @@ No P0 decisions remain. The design is ready for the graybox prototype.
 
 ### P1 — Resolve during prototype
 1. Should the Yeti's catch-up rate respond to player performance?
-2. Should a player be able to briefly escape once the Yeti reaches attack range?
+2. ~~Should a player be able to briefly escape once the Yeti reaches attack range?~~ **Resolved:** no escape in the MVP (see Confirmed direction).
 3. Which three obstacle types give the clearest gameplay variety?
 4. Should the initial release support touch input?
 5. What minimum browser/device performance target should be adopted?

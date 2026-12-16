@@ -5,10 +5,13 @@ const GAME_HEIGHT = 540;
 const SLOPE_TOP_WIDTH = 410;
 const SLOPE_BOTTOM_WIDTH = 900;
 const SKIER_Y = 400;
-const SKIER_SPEED = 420;
+const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
 const SLOWDOWN_DURATION = 850;
-const SAFE_DISTANCE_DURATION = 7_000;
+const SAFE_DISTANCE_DURATION = 12_000;
+const YETI_BASE_APPROACH_SPEED = 6;
+const YETI_APPROACH_RAMP = 0.8;
+const YETI_RAMP_CAP_SECONDS = 25;
 
 type YetiState = 'distant' | 'approaching' | 'pursuing';
 
@@ -38,6 +41,16 @@ export class GrayboxScene extends Phaser.Scene {
 
   constructor() {
     super('graybox');
+  }
+
+  init(): void {
+    // Phaser reuses this scene instance on restart, so run state must be reset here.
+    this.distance = 0;
+    this.snowLines = [];
+    this.obstacles = [];
+    this.isRunning = true;
+    this.slowedUntil = 0;
+    this.yetiState = 'distant';
   }
 
   create(): void {
@@ -176,7 +189,7 @@ export class GrayboxScene extends Phaser.Scene {
 
     this.yeti.setVisible(true);
     const pursuitElapsed = elapsed - SAFE_DISTANCE_DURATION;
-    const approachSpeed = 17 + Math.min(pursuitElapsed / 1_000, 18) * 1.8;
+    const approachSpeed = YETI_BASE_APPROACH_SPEED + Math.min(pursuitElapsed / 1_000, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
     this.yeti.y -= approachSpeed * step;
     this.yeti.x = Phaser.Math.Linear(this.yeti.x, this.skier.x, Math.min(step * 1.8, 1));
 
