@@ -32,3 +32,20 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 - With the widening (perspective) slope, obstacles drifted sideways as they came down and felt like they were "coming at" the player instead of the player skiing past them.
 - Tried a straight corridor (constant width): felt worse and too close to a flat top-down skiing game. Rejected: the trapezoid slope is the intended 2.5D look.
 - Fix kept: trapezoid slope with consistent depth cues. Obstacles and snow lines are smaller and slower far up the slope and reach full size and speed at the skier's row, so the sideways spread reads as perspective. Collision at the skier's row is unchanged.
+
+## 2026-12-16 — Session 3 (external playtest, 3–5 players)
+
+Build: trapezoid slope with depth cues, full-width fair spawn, Yeti at 12s. Instructions given: "← → to ski, Space to restart".
+
+**Validated (players' verdict):**
+- Obstacles: OK.
+- Yeti pursuit and capture: OK.
+- Lateral movement: OK.
+
+**Improvement ideas from players (not scheduled):**
+- Make the Yeti hit obstacles: when the player lures it into an obstacle, it loses speed and the player survives longer.
+- Jump ramps: passing over a ramp gives a speed boost and pushes the Yeti further back.
+
+Both aim at longer runs and more reason to chase the distance record. Neither lets the player escape for good, so both fit the "capture is inevitable" decision (P1 #2).
+
+**Data not collected this round:** best-run duration per player, which deaths felt unfair, and whether they asked for another run. Collect these in the next playtest to compare against the core-loop exit criteria.
