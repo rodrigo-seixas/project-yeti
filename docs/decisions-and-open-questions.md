@@ -47,6 +47,11 @@ No P0 decisions remain. The design is ready for the graybox prototype.
 4. ~~Should the initial release support touch input?~~ **Resolved:** no, keyboard only in the MVP.
 5. ~~What minimum browser/device performance target should be adopted?~~ **Resolved:** 60 fps on desktop Chrome, Edge and Firefox; load under 3 s.
 
+### Parked ideas — revisit after the vertical slice
+Player-suggested mechanics from playtest 3 (see `playtest-log.md`). Not approved; each needs a small spec and its own playtest.
+- **Yeti vs. obstacles:** the Yeti slows down when it hits an obstacle the player lured it into. Related to P1 #1 (catch-up that reacts to play).
+- **Jump ramps / boost:** a ramp gives the skier a speed boost and widens the gap to the Yeti. Supersedes the earlier boost hypothesis from playtest 1.
+
 ### P2 — Post-MVP
 6. Are alternate characters, cosmetics, or mountain themes desirable?
 7. Is an online leaderboard worth the backend and moderation/abuse-prevention cost?

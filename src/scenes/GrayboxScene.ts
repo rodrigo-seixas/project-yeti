@@ -35,6 +35,7 @@ export class GrayboxScene extends Phaser.Scene {
   private skier!: Phaser.GameObjects.Polygon;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private distanceLabel!: Phaser.GameObjects.Text;
+  private timeLabel!: Phaser.GameObjects.Text;
   private distance = 0;
   private snowLines: Phaser.GameObjects.Line[] = [];
   private obstacles: Obstacle[] = [];
@@ -72,7 +73,10 @@ export class GrayboxScene extends Phaser.Scene {
     this.distanceLabel = this.add.text(28, 24, 'DISTÂNCIA 0 m', {
       color: '#193547', fontFamily: 'monospace', fontSize: '24px', fontStyle: 'bold',
     });
-    this.add.text(28, 58, '←  →  para esquiar', {
+    this.timeLabel = this.add.text(28, 58, 'TEMPO 0:00.0', {
+      color: '#193547', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
+    });
+    this.add.text(28, 90, '←  →  para esquiar', {
       color: '#476b7d', fontFamily: 'monospace', fontSize: '16px',
     });
     this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
@@ -103,6 +107,7 @@ export class GrayboxScene extends Phaser.Scene {
     const downhillAmount = DOWNHILL_SPEED * speedMultiplier * step;
     this.distance += downhillAmount;
     this.distanceLabel.setText(`DISTÂNCIA ${Math.floor(this.distance)} m`);
+    this.timeLabel.setText(`TEMPO ${this.formatRunTime(time - this.runStartedAt)}`);
     this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
     this.moveSnowLines(downhillAmount);
     this.moveObstacles(downhillAmount, time);
@@ -206,6 +211,14 @@ export class GrayboxScene extends Phaser.Scene {
       this.endRun('COLISÃO!  ESPAÇO PARA RECOMEÇAR');
       return true;
     });
+  }
+
+  /** Formats elapsed run time as m:ss.d, e.g. 0:24.3. */
+  private formatRunTime(elapsedMs: number): string {
+    const tenths = Math.floor(Math.max(elapsedMs, 0) / 100);
+    const minutes = Math.floor(tenths / 600);
+    const seconds = Math.floor((tenths % 600) / 10);
+    return `${minutes}:${String(seconds).padStart(2, '0')}.${tenths % 10}`;
   }
 
   private endRun(message: string): void {
