@@ -6,9 +6,9 @@ A modern 2.5D isometric arcade skiing-survival game for the browser.
 
 ## Project status
 
-**Phase:** Core-loop validation (roadmap step 3 of 6)  
-**Current milestone:** Tune pace, fairness and chase readability through playtests of the graybox prototype  
-**Implementation status:** Playable graybox prototype (placeholder shapes, no art or audio yet). See [playtest log](docs/playtest-log.md).
+**Phase:** MVP completion (roadmap step 5 of 6)  
+**Current milestone:** Spec 002 — start/end screens, persisted best distance, pause and tests; playtest pending  
+**Implementation status:** Playable MVP candidate with low-poly art (pre-rendered sprites) and synthesised sounds. See [playtest log](docs/playtest-log.md).
 
 ## Product vision
 
@@ -46,7 +46,8 @@ Phaser, TypeScript and Vite are confirmed (see the decisions log). Vercel hostin
 
 ```bash
 npm install
-npm run dev
+npm run dev    # play locally
+npm test       # unit tests (Vitest)
 ```
 
 ## Scope discipline

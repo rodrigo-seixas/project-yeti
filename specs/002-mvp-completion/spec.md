@@ -1,6 +1,6 @@
 # Spec 002 — MVP completion: menus, best score, pause and tests
 
-- **Status:** Draft, awaiting Rodrigo's review
+- **Status:** Implemented (tasks 1–7); playtest pending
 - **Roadmap step:** 5 of 6 (MVP completion)
 - **Depends on:** spec 001 (vertical slice), closed 2026-12-16
 
@@ -41,16 +41,16 @@ A complete, shareable MVP that meets the GDD acceptance criteria (§17), and a f
 
 ## Open questions
 
-- Q1: Should the start screen show the best distance too? (Proposed: yes, if there is one.)
-- Q2: Name/logo treatment on the start screen: keep "PROJECT YETI" as a working title for now? (Proposed: yes.)
+- Q1: Should the start screen show the best distance too? **Resolved:** yes, if there is one (Rodrigo approved the spec 2026-12-16).
+- Q2: Keep "PROJECT YETI" as a working title on the start screen? **Resolved:** yes.
 
 ## Tasks (small, reviewable)
 
-1. Extract pure rules (time format, distance, spawn lanes, Yeti speed) into `src/game/rules.ts`; add Vitest and tests.
-2. Best-score storage module with safe fallback, plus tests.
-3. Start screen scene.
-4. End screen (cause, distance, time, best, new record) and restart.
-5. Pause (Esc/P, focus loss) and resume.
-6. Best distance in the HUD.
-7. Check console errors and performance again.
+1. ~~Extract pure rules (time format, distance, spawn lanes, Yeti speed) into `src/game/rules.ts`; add Vitest and tests.~~ Done.
+2. ~~Best-score storage module with safe fallback, plus tests.~~ Done.
+3. ~~Start screen scene.~~ Done.
+4. ~~End screen (cause, distance, time, best, new record) and restart.~~ Done.
+5. ~~Pause (Esc/P, focus loss) and resume.~~ Done.
+6. ~~Best distance in the HUD.~~ Done.
+7. ~~Check console errors and performance again.~~ Done.
 8. Playtest and record results.

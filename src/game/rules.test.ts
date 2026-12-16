@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MIN_LANE_GAP,
+  SAFE_DISTANCE_DURATION_MS,
+  YETI_BASE_APPROACH_SPEED,
+  formatRunTime,
+  pickRowLanes,
+  pixelsToMetres,
+  yetiApproachSpeed,
+} from './rules';
+
+describe('formatRunTime', () => {
+  it('formats minutes, seconds and tenths', () => {
+    expect(formatRunTime(0)).toBe('0:00.0');
+    expect(formatRunTime(24_350)).toBe('0:24.3');
+    expect(formatRunTime(61_900)).toBe('1:01.9');
+  });
+
+  it('never shows negative time', () => {
+    expect(formatRunTime(-500)).toBe('0:00.0');
+  });
+});
+
+describe('pixelsToMetres', () => {
+  it('uses 12 px per metre and rounds down', () => {
+    expect(pixelsToMetres(0)).toBe(0);
+    expect(pixelsToMetres(11)).toBe(0);
+    expect(pixelsToMetres(245 * 25)).toBe(510); // a 25 s run ≈ 510 m
+  });
+});
+
+describe('pickRowLanes', () => {
+  it('returns two lanes inside the slope, at least the minimum gap apart', () => {
+    let seed = 1;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let row = 0; row < 500; row += 1) {
+      const lanes = pickRowLanes(random);
+      expect(lanes).toHaveLength(2);
+      for (const lane of lanes) expect(Math.abs(lane)).toBeLessThanOrEqual(1);
+      expect(Math.abs(lanes[0] - lanes[1])).toBeGreaterThanOrEqual(MIN_LANE_GAP);
+    }
+  });
+
+  it('gives up instead of looping forever when the gap cannot be met', () => {
+    expect(pickRowLanes(() => 0.5, 2).length).toBe(1);
+  });
+});
+
+describe('yetiApproachSpeed', () => {
+  it('is zero during the safe opening', () => {
+    expect(yetiApproachSpeed(0)).toBe(0);
+    expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS - 1)).toBe(0);
+  });
+
+  it('starts at the base speed and ramps up, then caps', () => {
+    expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS)).toBe(YETI_BASE_APPROACH_SPEED);
+    expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 10_000)).toBeCloseTo(14);
+    expect(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 60_000)).toBe(yetiApproachSpeed(SAFE_DISTANCE_DURATION_MS + 25_000));
+  });
+});

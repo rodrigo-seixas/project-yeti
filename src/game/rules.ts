@@ -1,0 +1,47 @@
+// Pure game rules: no Phaser, so they can be unit-tested.
+
+// Converts scrolled pixels into displayed metres: 245 px/s ≈ 20 m/s ≈ 73 km/h, a fast but believable skier.
+export const PIXELS_PER_METRE = 12;
+
+export const SAFE_DISTANCE_DURATION_MS = 12_000;
+export const YETI_BASE_APPROACH_SPEED = 6;
+export const YETI_APPROACH_RAMP = 0.8;
+export const YETI_RAMP_CAP_SECONDS = 25;
+
+export const OBSTACLES_PER_ROW = 2;
+// Minimum lane distance between obstacles of the same row. At the skier's row this leaves
+// a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
+export const MIN_LANE_GAP = 0.5;
+
+/** Formats elapsed run time as m:ss.d, e.g. 0:24.3. */
+export function formatRunTime(elapsedMs: number): string {
+  const tenths = Math.floor(Math.max(elapsedMs, 0) / 100);
+  const minutes = Math.floor(tenths / 600);
+  const seconds = Math.floor((tenths % 600) / 10);
+  return `${minutes}:${String(seconds).padStart(2, '0')}.${tenths % 10}`;
+}
+
+/** Whole metres shown to the player for a scrolled distance in pixels. */
+export function pixelsToMetres(pixels: number): number {
+  return Math.floor(Math.max(pixels, 0) / PIXELS_PER_METRE);
+}
+
+/**
+ * Picks lane positions (-1 to 1) for one row of obstacles, keeping every pair at least
+ * `minGap` apart so a row is never a wall. `random` returns numbers in [0, 1).
+ */
+export function pickRowLanes(random: () => number, count = OBSTACLES_PER_ROW, minGap = MIN_LANE_GAP): number[] {
+  const lanes: number[] = [];
+  for (let attempt = 0; lanes.length < count && attempt < 200; attempt += 1) {
+    const lane = random() * 2 - 1;
+    if (lanes.every((other) => Math.abs(other - lane) >= minGap)) lanes.push(lane);
+  }
+  return lanes;
+}
+
+/** Yeti approach speed (px/s) for a run time; 0 during the safe opening. */
+export function yetiApproachSpeed(runElapsedMs: number): number {
+  if (runElapsedMs < SAFE_DISTANCE_DURATION_MS) return 0;
+  const pursuitSeconds = (runElapsedMs - SAFE_DISTANCE_DURATION_MS) / 1_000;
+  return YETI_BASE_APPROACH_SPEED + Math.min(pursuitSeconds, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
+}
