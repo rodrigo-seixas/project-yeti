@@ -85,9 +85,14 @@ Build: MVP published on GitHub Pages (https://rodrigo-seixas.github.io/project-y
 | Player | Runs | Best | Why they stopped | Unfair death | Confusing obstacle | Stutter | Browser / machine | Play again tomorrow (0–10) |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 5 | 525 m | "Not possible to go beyond these numbers" | No | Snow mound | No | Chrome, desktop PC (Ryzen 5) | 2 |
+| 2 | 3 | 527 m | "I can't get any advantage to win" | No | None | No | Chrome, Intel i7 laptop | 3 |
 
 **Other notes from player 1:**
 - The game looked blown up in the browser: the canvas scaled to fill a large monitor. **Fixed:** upscale is capped at 1.33× (1280×720).
 - Hitting a snow mound slowed both the skier and the Yeti, which made no sense. Cause: the whole scene slows while the Yeti's approach speed stays the same, so the mound cost nothing. **Fixed:** while the skier is slowed, the Yeti closes in faster (+25 px/s, about 2–3 s of chase per mound).
 
-**Early reading (1 of 3–5 players):** the player restarted on their own (5 runs) but stopped because they felt they had hit a ceiling, and rated replay intent 2/10. This matches the designer's own ~26 s ceiling and points to #13 (longer runs) before publishing. The mound is still confused (#14). Wait for more players before deciding.
+**Player 2 note:** "It really looks like an MVP, but it has the potential to be an interesting pastime."
+
+**Reading after 2 players:** both restarted on their own (5 and 3 runs), both stopped at the same ceiling (525 m and 527 m, ~26 s, same as the designer), and both said there is no way to gain an edge. Replay intent 2 and 3 out of 10. No unfair deaths, no stutter. The pattern is consistent: the ceiling is fixed by the Yeti's timing, so skill does not move the record. This is the main blocker for replay motivation.
+
+**Early reading after player 1 (kept for history):** the player restarted on their own (5 runs) but stopped because they felt they had hit a ceiling, and rated replay intent 2/10. This matches the designer's own ~26 s ceiling and points to #13 (longer runs) before publishing. The mound is still confused (#14). Wait for more players before deciding.
