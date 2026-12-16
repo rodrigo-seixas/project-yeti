@@ -78,12 +78,20 @@ function createRock() {
 }
 
 function createMound() {
-  // A soft, wide snow bump: round, light and low so it reads as "slows you down", not "stops you".
-  const mound = new THREE.Mesh(
-    jitter(new THREE.SphereGeometry(0.8, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0.12, 3),
-    flat(0xb4d0e2),
+  // A soft, smooth snow drift: bright white, rounded (more segments, little jitter) and low,
+  // with a faint blue base, so it reads as soft snow and not as a grey, faceted rock.
+  const mound = new THREE.Group();
+  const drift = new THREE.Mesh(
+    jitter(new THREE.SphereGeometry(0.8, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), 0.05, 3),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
   );
-  mound.scale.set(1.5, 0.45, 1);
+  drift.scale.set(1.5, 0.4, 1);
+  mound.add(drift);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.25, 18), new THREE.MeshBasicMaterial({ color: 0xb9d3e6 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.scale.set(1.05, 0.8, 1);
+  shadow.position.y = 0.005;
+  mound.add(shadow);
   return mound;
 }
 
