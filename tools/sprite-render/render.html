@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body style="margin:0;background:transparent">
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createProceduralModel } from './procedural-models.js';
+
+// Fixed camera shared by every sprite: looking down the slope at ~35° elevation,
+// so all assets match the game's 2.5D perspective.
+const CAMERA_ELEVATION_DEG = 35;
+
+window.renderSprite = async ({ model, size }) => {
+  const object = model.endsWith('.glb') || model.endsWith('.gltf')
+    ? (await new GLTFLoader().loadAsync(model)).scene
+    : createProceduralModel(model);
+
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x8aa3b5, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(-3, 6, 4);
+  scene.add(sun);
+  scene.add(object);
+
+  const box = new THREE.Box3().setFromObject(object);
+  const center = box.getCenter(new THREE.Vector3());
+  const radius = box.getSize(new THREE.Vector3()).length() / 2;
+  const elevation = THREE.MathUtils.degToRad(CAMERA_ELEVATION_DEG);
+  const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0.01, radius * 10);
+  camera.position.set(center.x, center.y + Math.sin(elevation) * radius * 4, center.z + Math.cos(elevation) * radius * 4);
+  camera.lookAt(center);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(size, size);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.body.appendChild(renderer.domElement);
+  renderer.render(scene, camera);
+  return trimTransparent(renderer.domElement);
+};
+
+// Crops empty transparent margins so the sprite's bottom edge is the model's base.
+function trimTransparent(source) {
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const context = canvas.getContext('2d');
+  context.drawImage(source, 0, 0);
+  const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (data[(y * width + x) * 4 + 3] > 8) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+    }
+  }
+  if (maxX < 0) throw new Error('Rendered sprite is empty');
+  const trimmed = document.createElement('canvas');
+  trimmed.width = maxX - minX + 1;
+  trimmed.height = maxY - minY + 1;
+  trimmed.getContext('2d').drawImage(canvas, minX, minY, trimmed.width, trimmed.height, 0, 0, trimmed.width, trimmed.height);
+  return trimmed.toDataURL('image/png');
+}
+
+window.ready = true;
+</script>
+</body>
+</html>

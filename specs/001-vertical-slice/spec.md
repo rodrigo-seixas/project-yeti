@@ -54,7 +54,7 @@ Answer two questions with the smallest possible build:
 
 ## Open questions
 
-- **Q1 — Asset source: decided 2026-12-16 → option (a).** Free CC0 low-poly packs for trees, rocks and mound (licence checked and recorded per pack); original skier and Yeti modelled by us in Blender with AI help. Can be replaced by commissioned art later.
+- **Q1 — Asset source: decided 2026-12-16 → option (a).** Free CC0 low-poly packs for trees, rocks and mound (licence checked and recorded per pack); original skier and Yeti modelled by us in Blender with AI help. Can be replaced by commissioned art later. **Revised 2026-12-16:** obstacles are our own procedural models (Rodrigo liked the tree); CC0 packs are a fallback.
   - (a) Free CC0 low-poly packs for trees/rocks/mound, plus original skier and Yeti made by us in Blender with AI help. Cheapest; licence must be checked pack by pack.
   - (b) Commission an artist for everything. Most consistent; costs money and time.
   - (c) AI text-to-3D tools for everything, then clean up in Blender. Fast; quality and licence terms vary by tool.
@@ -64,8 +64,8 @@ Answer two questions with the smallest possible build:
 ## Tasks (small, reviewable)
 
 1. ~~Decide Q1 (asset source).~~ Done: CC0 packs + our own skier and Yeti.
-2. Pipeline spike with one tree: model → render → sprite → in game. Document the steps.
-3. Trees, rocks and mound in the game.
+2. ~~Pipeline spike with one tree: model → render → sprite → in game. Document the steps.~~ Done with a procedural placeholder tree; see `docs/asset-pipeline.md`. Swap for the CC0 tree when the pack is available.
+3. ~~Trees, rocks and mound in the game.~~ Done with our own procedural models.
 4. Skier with lean poses.
 5. Yeti run + catch.
 6. Slope look.
