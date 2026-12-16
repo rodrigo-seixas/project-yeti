@@ -8,3 +8,4 @@ Every asset in the game must be listed here. Nothing may come from SkiFree.
 | Rock | `public/sprites/rock.png` | Procedural model `rock`, same file | Project's own | |
 | Snow mound | `public/sprites/mound.png` | Procedural model `mound`, same file | Project's own | Light blue so it reads as soft snow, not a hazard |
 | Skier (straight, left, right, crashed) | `public/sprites/skier-*.png` | Procedural model `skier-<pose>`, same file; original design | Project's own | Rendered with a fixed frame (`frameRadius` 1.0) so all poses share one scale |
+| Yeti (run1, run2, catch) | `public/sprites/yeti-*.png` | Procedural model `yeti-<pose>`, same file; original design (icy blue-grey, back fur ridge, dark horns), not based on the SkiFree creature | Project's own | `frameRadius` 1.6 |
