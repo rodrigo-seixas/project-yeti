@@ -12,6 +12,13 @@ export const YETI_RAMP_CAP_SECONDS = 25;
 // One mound (~0.85 s) gives the Yeti ~21 px, roughly 2–3 s of normal chase.
 export const YETI_MOUND_BONUS_SPEED = 25;
 
+// Yeti trips (spec 003): leading the Yeti into a tree or rock pushes it back and stuns it.
+// 60 px is about 4–5 s of chase at mid-pursuit speeds.
+export const YETI_TRIP_PUSHBACK = 60;
+export const YETI_TRIP_STUN_MS = 1_000;
+// A snow mound stalls the Yeti (no pushback) for as long as it slows the skier.
+export const YETI_MOUND_STALL_MS = 850;
+
 export const OBSTACLES_PER_ROW = 2;
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
 // a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
@@ -46,10 +53,21 @@ export function pickRowLanes(random: () => number, count = OBSTACLES_PER_ROW, mi
 /**
  * Yeti approach speed (px/s) for a run time; 0 during the safe opening.
  * While the skier is slowed by a mound, the Yeti closes in faster.
+ * While the Yeti is stunned (tripped or stalled), it does not approach at all.
  */
-export function yetiApproachSpeed(runElapsedMs: number, isSkierSlowed = false): number {
-  if (runElapsedMs < SAFE_DISTANCE_DURATION_MS) return 0;
+export function yetiApproachSpeed(runElapsedMs: number, isSkierSlowed = false, isYetiStunned = false): number {
+  if (runElapsedMs < SAFE_DISTANCE_DURATION_MS || isYetiStunned) return 0;
   const pursuitSeconds = (runElapsedMs - SAFE_DISTANCE_DURATION_MS) / 1_000;
   const baseSpeed = YETI_BASE_APPROACH_SPEED + Math.min(pursuitSeconds, YETI_RAMP_CAP_SECONDS) * YETI_APPROACH_RAMP;
   return isSkierSlowed ? baseSpeed + YETI_MOUND_BONUS_SPEED : baseSpeed;
+}
+
+/** The Yeti can trip or stall only when it is not already stunned. */
+export function canYetiTrip(runElapsedMs: number, stunnedUntilMs: number): boolean {
+  return runElapsedMs >= stunnedUntilMs;
+}
+
+/** Screen y after a trip: pushed back down, but never past where it started. */
+export function yetiYAfterTrip(yetiY: number, startY: number, pushback = YETI_TRIP_PUSHBACK): number {
+  return Math.min(yetiY + pushback, startY);
 }

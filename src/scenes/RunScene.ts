@@ -1,7 +1,16 @@
 import Phaser from 'phaser';
-import { playCapture, playCrash, playYetiWarning } from '../audio/sfx';
+import { playCapture, playCrash, playYetiTrip, playYetiWarning } from '../audio/sfx';
 import { createBestScoreStore, type BestScoreStore } from '../game/bestScore';
-import { formatRunTime, pickRowLanes, pixelsToMetres, yetiApproachSpeed } from '../game/rules';
+import {
+  YETI_MOUND_STALL_MS,
+  YETI_TRIP_STUN_MS,
+  canYetiTrip,
+  formatRunTime,
+  pickRowLanes,
+  pixelsToMetres,
+  yetiApproachSpeed,
+  yetiYAfterTrip,
+} from '../game/rules';
 import { GAME_HEIGHT, GAME_WIDTH } from './shared';
 
 const SLOPE_TOP_WIDTH = 410;
@@ -18,6 +27,10 @@ const SKIER_SPRITE_WIDTH = 44;
 const YETI_SPRITE_WIDTH = 84;
 // Time per running frame; two frames alternate to suggest a stride.
 const YETI_STRIDE_MS = 160;
+// The Yeti waits just below the screen; trips never push it further back than this.
+const YETI_START_Y = GAME_HEIGHT + 46;
+// How long the "YETI TROPEÇOU!" message stays on screen.
+const YETI_TRIP_MESSAGE_MS = 1_100;
 
 const OBSTACLE_INSET = 38;
 // HUD text always draws above the world, which is depth-sorted by screen y.
@@ -60,6 +73,10 @@ export class RunScene extends Phaser.Scene {
   private yeti!: Phaser.GameObjects.Image;
   private yetiBaseScale = 1;
   private yetiState: YetiState = 'distant';
+  // Run-clock times (ms) until which the Yeti is stunned, wobbling after a trip, and the trip message shows.
+  private yetiStunnedUntil = 0;
+  private yetiTrippedUntil = 0;
+  private yetiTripMessageUntil = 0;
   // Run clock in ms: advances only while running and not paused, so pausing stops the timer,
   // the Yeti and the slowdown together.
   private runElapsed = 0;
@@ -82,6 +99,9 @@ export class RunScene extends Phaser.Scene {
     this.isRunning = true;
     this.slowedUntil = 0;
     this.yetiState = 'distant';
+    this.yetiStunnedUntil = 0;
+    this.yetiTrippedUntil = 0;
+    this.yetiTripMessageUntil = 0;
     this.runElapsed = 0;
     this.isPaused = false;
   }
@@ -113,7 +133,7 @@ export class RunScene extends Phaser.Scene {
     this.chaseLabel = this.add.text(GAME_WIDTH - 28, 58, 'YETI DISTANTE', {
       color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
     }).setOrigin(1, 0).setDepth(HUD_DEPTH);
-    this.yeti = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT + 46, 'yeti-run1').setOrigin(0.5, 0.6);
+    this.yeti = this.add.image(GAME_WIDTH / 2, YETI_START_Y, 'yeti-run1').setOrigin(0.5, 0.6);
     this.yetiBaseScale = YETI_SPRITE_WIDTH / this.yeti.width;
     this.yeti.setVisible(false);
     this.time.paused = false;
@@ -160,7 +180,8 @@ export class RunScene extends Phaser.Scene {
     this.distance += downhillAmount;
     this.distanceLabel.setText(`DISTÂNCIA ${pixelsToMetres(this.distance)} m`);
     this.timeLabel.setText(`TEMPO ${formatRunTime(this.runElapsed)}`);
-    this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
+    if (this.runElapsed < this.yetiTripMessageUntil) this.statusLabel.setText('YETI TROPEÇOU!').setColor('#2f6b4f');
+    else this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '').setColor('#8d3d2d');
     this.moveSnowLines(downhillAmount);
     this.moveForest(downhillAmount);
     this.moveObstacles(downhillAmount);
@@ -308,6 +329,9 @@ export class RunScene extends Phaser.Scene {
         return false;
       }
 
+      // Only a Yeti the player can see trips, so trips read as the player's doing.
+      if (this.isRunning && this.yeti.visible && this.yeti.y < GAME_HEIGHT) this.checkYetiTrip(obstacle);
+
       const isColliding = Phaser.Math.Distance.Between(this.skier.x, this.skier.y, obstacle.display.x, obstacle.display.y) < obstacle.radius * this.depthScaleAt(obstacle.display.y) + 15;
       if (!isColliding) return true;
 
@@ -321,6 +345,23 @@ export class RunScene extends Phaser.Scene {
       this.endRun('crash');
       return true;
     });
+  }
+
+  // Spec 003: an obstacle that reaches the Yeti's row trips it (tree, rock) or stalls it (mound).
+  private checkYetiTrip(obstacle: Obstacle): void {
+    if (!canYetiTrip(this.runElapsed, this.yetiStunnedUntil)) return;
+    const reach = obstacle.radius * this.depthScaleAt(obstacle.display.y) + 18;
+    if (Phaser.Math.Distance.Between(this.yeti.x, this.yeti.y, obstacle.display.x, obstacle.display.y) >= reach) return;
+
+    if (obstacle.kind === 'mound') {
+      this.yetiStunnedUntil = this.runElapsed + YETI_MOUND_STALL_MS;
+      return;
+    }
+    this.yetiStunnedUntil = this.runElapsed + YETI_TRIP_STUN_MS;
+    this.yetiTrippedUntil = this.yetiStunnedUntil;
+    this.yetiTripMessageUntil = this.runElapsed + YETI_TRIP_MESSAGE_MS;
+    this.yeti.y = yetiYAfterTrip(this.yeti.y, YETI_START_Y);
+    this.playSound(playYetiTrip);
   }
 
   private endRun(cause: 'crash' | 'caught'): void {
@@ -356,7 +397,20 @@ export class RunScene extends Phaser.Scene {
   }
 
   private updateYeti(step: number, isSkierSlowed: boolean): void {
-    const approachSpeed = yetiApproachSpeed(this.runElapsed, isSkierSlowed);
+    const isTripped = this.runElapsed < this.yetiTrippedUntil;
+    const isStunned = this.runElapsed < this.yetiStunnedUntil;
+    if (this.yeti.visible && isTripped) {
+      // Tripped: the Yeti stumbles in place, wobbling, instead of running.
+      this.yeti.setAngle(Math.sin(this.runElapsed / 45) * 14);
+      this.yeti.setDepth(this.yeti.y);
+      this.yeti.setScale(this.yetiBaseScale * this.depthScaleAt(this.yeti.y));
+      this.yeti.setTexture('yeti-run1');
+      return;
+    }
+    this.yeti.setAngle(0);
+    if (this.yeti.visible && isStunned) return;
+
+    const approachSpeed = yetiApproachSpeed(this.runElapsed, isSkierSlowed, isStunned);
     if (approachSpeed === 0) return;
 
     this.yeti.setVisible(true);

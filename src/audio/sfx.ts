@@ -80,3 +80,26 @@ export function playCapture(context: Context): void {
     note.stop(start + 0.8);
   });
 }
+
+/** The Yeti trips on an obstacle: a heavy thud and a short, falling grunt. */
+export function playYetiTrip(context: Context): void {
+  const now = context.currentTime;
+  const thud = context.createOscillator();
+  thud.type = 'sine';
+  thud.frequency.setValueAtTime(110, now);
+  thud.frequency.exponentialRampToValueAtTime(38, now + 0.3);
+  thud.connect(envelope(context, now, 0.005, 0.8, 0.35));
+  thud.start(now);
+  thud.stop(now + 0.45);
+
+  const grunt = context.createOscillator();
+  grunt.type = 'sawtooth';
+  grunt.frequency.setValueAtTime(160, now + 0.05);
+  grunt.frequency.exponentialRampToValueAtTime(70, now + 0.4);
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 500;
+  grunt.connect(filter).connect(envelope(context, now + 0.05, 0.03, 0.35, 0.35));
+  grunt.start(now + 0.05);
+  grunt.stop(now + 0.5);
+}

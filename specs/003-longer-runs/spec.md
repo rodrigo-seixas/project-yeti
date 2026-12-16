@@ -1,6 +1,7 @@
 # Spec 003: Longer runs, where skill moves the record
 
-- **Status:** Draft, awaiting designer review
+- **Status:** Phase 1 implemented (2026-12-16); designer playtest pending
+- **Approved by designer (2026-12-16):** start with phase 1 only; mounds stall the Yeti; no lure hint at first.
 - **Issue:** #13
 - **Depends on:** spec 002 (MVP), playtest session 6
 
@@ -72,3 +73,8 @@ Kept for later because it needs a new sprite, a jump pose and spawn rules. It al
 3. Feedback: HUD text, a short trip sound in `sfx.ts`, and a trip pose or shake.
 4. Tune the values with a bot run and the designer's play, then record them in `game-mechanics.md`.
 5. Publish and playtest with 3 or more players using the same 8 questions. Record session 7.
+
+## Build notes (phase 1)
+
+- The Yeti trips only once it is on screen, so trips read as the player's doing, not as luck off-screen.
+- A bot that only dodges was caught at 24.7–32.5 s (0–2 trips). A bot that skims obstacles reached 28–39 s (1–4 trips). Without trips, the ceiling is still ~25 s. The bot ran with skier crashes disabled to isolate the Yeti, so these are upper bounds: real players also have to dodge.
