@@ -63,3 +63,4 @@ Both aim at longer runs and more reason to chase the distance record. Neither le
 - Snow mound: acceptable for now, to be improved later (readability vs. snow).
 - Runs still cap around 26 s: with current mechanics the Yeti always wins around then. Designer wants this to change later; the parked ideas (Yeti slowed by obstacles, jump ramps) are the candidates. Kept out of the vertical slice to follow the roadmap order.
 - Skier sprite (2026-12-16): OK for the vertical slice; its look needs a design pass later.
+- Sounds (2026-12-16): OK for the vertical slice; to be improved later.

@@ -9,3 +9,5 @@ Every asset in the game must be listed here. Nothing may come from SkiFree.
 | Snow mound | `public/sprites/mound.png` | Procedural model `mound`, same file | Project's own | Light blue so it reads as soft snow, not a hazard |
 | Skier (straight, left, right, crashed) | `public/sprites/skier-*.png` | Procedural model `skier-<pose>`, same file; original design | Project's own | Rendered with a fixed frame (`frameRadius` 1.0) so all poses share one scale |
 | Yeti (run1, run2, catch) | `public/sprites/yeti-*.png` | Procedural model `yeti-<pose>`, same file; original design (icy blue-grey, back fur ridge, dark horns), not based on the SkiFree creature | Project's own | `frameRadius` 1.6 |
+| Sounds: crash, Yeti warning, capture | `src/audio/sfx.ts` | Synthesised at runtime with the Web Audio API, made for this project | Project's own | No audio files |
+| Slope look, snowbanks, background forest | `src/scenes/GrayboxScene.ts` | Drawn in code; forest reuses the tree sprite with a hazy tint | Project's own | |
