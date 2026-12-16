@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 
 const GAME_WIDTH = 960;
 const GAME_HEIGHT = 540;
-const SLOPE_TOP_WIDTH = 720;
-const SLOPE_BOTTOM_WIDTH = 720;
+const SLOPE_TOP_WIDTH = 410;
+const SLOPE_BOTTOM_WIDTH = 900;
 const SKIER_Y = 400;
 const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
@@ -140,7 +140,8 @@ export class GrayboxScene extends Phaser.Scene {
 
   private moveSnowLines(amount: number): void {
     for (const line of this.snowLines) {
-      const y = (line.getData('y') as number) + amount;
+      const lineY = line.getData('y') as number;
+      const y = lineY + amount * this.depthScaleAt(lineY);
       line.setData('y', y > GAME_HEIGHT + 30 ? -30 : y);
       this.positionSnowLine(line);
     }
@@ -180,8 +181,11 @@ export class GrayboxScene extends Phaser.Scene {
 
   private moveObstacles(amount: number, time: number): void {
     for (const obstacle of this.obstacles) {
-      obstacle.display.y += amount;
+      // Perspective cues stay consistent: far objects are smaller and move slower, near ones
+      // are bigger and faster, so the sideways spread reads as depth, not as obstacles moving.
+      obstacle.display.y += amount * this.depthScaleAt(obstacle.display.y);
       obstacle.display.x = this.laneToX(obstacle.lane, obstacle.display.y);
+      obstacle.display.setScale(this.depthScaleAt(obstacle.display.y) * (obstacle.kind === 'rock' ? 1.25 : 1), this.depthScaleAt(obstacle.display.y) * (obstacle.kind === 'rock' ? 0.7 : 1));
     }
 
     this.obstacles = this.obstacles.filter((obstacle) => {
@@ -190,7 +194,7 @@ export class GrayboxScene extends Phaser.Scene {
         return false;
       }
 
-      const isColliding = Phaser.Math.Distance.Between(this.skier.x, this.skier.y, obstacle.display.x, obstacle.display.y) < obstacle.radius + 15;
+      const isColliding = Phaser.Math.Distance.Between(this.skier.x, this.skier.y, obstacle.display.x, obstacle.display.y) < obstacle.radius * this.depthScaleAt(obstacle.display.y) + 15;
       if (!isColliding) return true;
 
       if (obstacle.kind === 'mound') {
@@ -246,6 +250,11 @@ export class GrayboxScene extends Phaser.Scene {
 
   private slopeRightAt(y: number, inset: number): number {
     return GAME_WIDTH / 2 + this.slopeHalfWidthAt(y) - inset;
+  }
+
+  /** Size and speed factor for depth: 1 at the skier's row, smaller further up the slope. */
+  private depthScaleAt(y: number): number {
+    return Math.max(this.slopeHalfWidthAt(y) / this.slopeHalfWidthAt(SKIER_Y), 0.35);
   }
 
   private slopeHalfWidthAt(y: number): number {

@@ -29,4 +29,6 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 ## 2026-12-16 — Session 2 (designer playtest)
 
 - Obstacle distribution across the full width: better.
-- With the widening (perspective) slope, obstacles drifted sideways as they came down and felt like they were "coming at" the player instead of the player skiing past them. Fix: the graybox slope is now a straight corridor (constant width), so obstacles move straight down. Perspective stays a presentation concern for the art phase, in line with the confirmed 2D gameplay plane.
+- With the widening (perspective) slope, obstacles drifted sideways as they came down and felt like they were "coming at" the player instead of the player skiing past them.
+- Tried a straight corridor (constant width): felt worse and too close to a flat top-down skiing game. Rejected: the trapezoid slope is the intended 2.5D look.
+- Fix kept: trapezoid slope with consistent depth cues. Obstacles and snow lines are smaller and slower far up the slope and reach full size and speed at the skier's row, so the sideways spread reads as perspective. Collision at the skier's row is unchanged.

@@ -19,6 +19,7 @@ This document expands the proposed core loop. Values are intentionally qualitati
 - Scroll terrain and scenery toward the player to imply downhill movement.
 - Separate gameplay-relevant objects from decorative scenery.
 - Use parallax sparingly; it must not imply incorrect collision positions.
+- **Graybox depth cues:** the slope is a trapezoid (narrow far, wide near). Objects scale and speed up with the slope width, reaching full size and speed at the skier's row, so lateral spread reads as depth rather than as objects moving on their own.
 
 ## 3. Obstacles
 
