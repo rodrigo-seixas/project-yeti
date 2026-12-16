@@ -12,6 +12,8 @@ const PIXELS_PER_METRE = 12;
 const SLOWDOWN_DURATION = 850;
 const SAFE_DISTANCE_DURATION = 12_000;
 const OBSTACLE_INSET = 38;
+// On-screen width of the tree sprite at the skier's row, close to the graybox triangle (40px).
+const TREE_SPRITE_WIDTH = 52;
 const OBSTACLES_PER_ROW = 2;
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
 // a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
@@ -26,7 +28,10 @@ type ObstacleKind = 'tree' | 'rock' | 'mound';
 
 interface Obstacle {
   kind: ObstacleKind;
-  display: Phaser.GameObjects.Shape;
+  display: Phaser.GameObjects.Shape | Phaser.GameObjects.Image;
+  // Scale at the skier's row; depth scaling multiplies it.
+  baseScaleX: number;
+  baseScaleY: number;
   radius: number;
   // Position across the slope, from -1 (left edge) to 1 (right edge). Screen x follows the
   // slope's perspective as the obstacle moves down, so obstacles cover the whole playable width.
@@ -52,6 +57,11 @@ export class GrayboxScene extends Phaser.Scene {
 
   constructor() {
     super('graybox');
+  }
+
+  preload(): void {
+    // Pre-rendered low-poly sprite (see docs/asset-pipeline.md).
+    this.load.image('tree', 'sprites/tree.png');
   }
 
   init(): void {
@@ -168,7 +178,9 @@ export class GrayboxScene extends Phaser.Scene {
       const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
       const display = this.createObstacleDisplay(kind, this.laneToX(lane, y), y);
       const radius = kind === 'tree' ? 22 : kind === 'rock' ? 20 : 30;
-      this.obstacles.push({ kind, display, radius, lane });
+      const baseScaleX = kind === 'tree' ? TREE_SPRITE_WIDTH / display.width : kind === 'rock' ? 1.25 : 1;
+      const baseScaleY = kind === 'tree' ? baseScaleX : kind === 'rock' ? 0.7 : 1;
+      this.obstacles.push({ kind, display, radius, lane, baseScaleX, baseScaleY });
     }
   }
 
@@ -176,12 +188,13 @@ export class GrayboxScene extends Phaser.Scene {
     return GAME_WIDTH / 2 + lane * (this.slopeHalfWidthAt(y) - OBSTACLE_INSET);
   }
 
-  private createObstacleDisplay(kind: ObstacleKind, x: number, y: number): Phaser.GameObjects.Shape {
+  private createObstacleDisplay(kind: ObstacleKind, x: number, y: number): Phaser.GameObjects.Shape | Phaser.GameObjects.Image {
     if (kind === 'tree') {
-      return this.add.triangle(x, y, 0, 32, 20, -28, 40, 32, 0x315d54).setStrokeStyle(3, 0x193f3a);
+      // Origin near the base so the trunk, not the canopy centre, sits on the collision point.
+      return this.add.image(x, y, 'tree').setOrigin(0.5, 0.8);
     }
     if (kind === 'rock') {
-      return this.add.circle(x, y, 21, 0x697783).setScale(1.25, 0.7).setStrokeStyle(3, 0x40505d);
+      return this.add.circle(x, y, 21, 0x697783).setStrokeStyle(3, 0x40505d);
     }
     return this.add.ellipse(x, y, 62, 26, 0xb2d1df).setStrokeStyle(3, 0x719bac);
   }
@@ -192,7 +205,8 @@ export class GrayboxScene extends Phaser.Scene {
       // are bigger and faster, so the sideways spread reads as depth, not as obstacles moving.
       obstacle.display.y += amount * this.depthScaleAt(obstacle.display.y);
       obstacle.display.x = this.laneToX(obstacle.lane, obstacle.display.y);
-      obstacle.display.setScale(this.depthScaleAt(obstacle.display.y) * (obstacle.kind === 'rock' ? 1.25 : 1), this.depthScaleAt(obstacle.display.y) * (obstacle.kind === 'rock' ? 0.7 : 1));
+      const depth = this.depthScaleAt(obstacle.display.y);
+      obstacle.display.setScale(depth * obstacle.baseScaleX, depth * obstacle.baseScaleY);
     }
 
     this.obstacles = this.obstacles.filter((obstacle) => {
