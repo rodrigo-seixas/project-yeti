@@ -7,6 +7,8 @@ const SLOPE_BOTTOM_WIDTH = 900;
 const SKIER_Y = 400;
 const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
+// Converts scrolled pixels into displayed metres: 245 px/s ≈ 20 m/s ≈ 73 km/h, a fast but believable skier.
+const PIXELS_PER_METRE = 12;
 const SLOWDOWN_DURATION = 850;
 const SAFE_DISTANCE_DURATION = 12_000;
 const OBSTACLE_INSET = 38;
@@ -106,7 +108,7 @@ export class GrayboxScene extends Phaser.Scene {
 
     const downhillAmount = DOWNHILL_SPEED * speedMultiplier * step;
     this.distance += downhillAmount;
-    this.distanceLabel.setText(`DISTÂNCIA ${Math.floor(this.distance)} m`);
+    this.distanceLabel.setText(`DISTÂNCIA ${Math.floor(this.distance / PIXELS_PER_METRE)} m`);
     this.timeLabel.setText(`TEMPO ${this.formatRunTime(time - this.runStartedAt)}`);
     this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '');
     this.moveSnowLines(downhillAmount);

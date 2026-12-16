@@ -23,7 +23,7 @@ Findings from graybox playtests. Observations only: decisions are recorded in `d
 
 ### Known issues
 - ~~Drawn slope narrows downward while the playable area widens: the skier can leave the drawn snow.~~ Fixed: the slope is drawn from the steering limits.
-- Distance label counts pixels as metres.
+- ~~Distance label counts pixels as metres.~~ Fixed 2026-12-16: 12 px = 1 m, so the skier goes about 20 m/s (~73 km/h); a 25 s run is about 500 m.
 - ~~Safe lane: obstacles only spawned in the central strip, so holding ← or → avoided every obstacle (only the Yeti ended the run, ~24s).~~ Fixed 2026-12-16: obstacles use a lane position across the full slope width; two obstacles per row with a minimum gap so the skier can always pass. Automated check holding ←: 6 of 6 runs now end on an obstacle between ~6s and ~13s.
 
 ## 2026-12-16 — Session 2 (designer playtest)
