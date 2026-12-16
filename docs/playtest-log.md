@@ -96,3 +96,11 @@ Build: MVP published on GitHub Pages (https://rodrigo-seixas.github.io/project-y
 **Reading after 2 players:** both restarted on their own (5 and 3 runs), both stopped at the same ceiling (525 m and 527 m, ~26 s, same as the designer), and both said there is no way to gain an edge. Replay intent 2 and 3 out of 10. No unfair deaths, no stutter. The pattern is consistent: the ceiling is fixed by the Yeti's timing, so skill does not move the record. This is the main blocker for replay motivation.
 
 **Early reading after player 1 (kept for history):** the player restarted on their own (5 runs) but stopped because they felt they had hit a ceiling, and rated replay intent 2/10. This matches the designer's own ~26 s ceiling and points to #13 (longer runs) before publishing. The mound is still confused (#14). Wait for more players before deciding.
+
+## 2026-12-16 — Session 7 (designer, spec 003 phase 1)
+
+Build: Yeti trips on trees and rocks (PR 22).
+
+- Best run went from ~525 m to **1548 m**. "The Yeti hits the obstacles and loses some speed, so the game gets more interesting and makes me play longer."
+- The skill ceiling now moves with play, which is the spec 003 goal. Still the designer's view only: external players are next.
+- **HUD:** the translucent white panels hide part of the slope. Left panel (distance, time, best) replaced the same day with one compact outlined row and no panel. Right panel (Yeti status) is logged as #23.
