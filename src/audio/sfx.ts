@@ -103,3 +103,21 @@ export function playYetiTrip(context: Context): void {
   grunt.start(now + 0.05);
   grunt.stop(now + 0.5);
 }
+
+/** Yeti alarm: two quick rising siren blasts, like a short factory alarm. */
+export function playYetiAlarm(context: Context): void {
+  const now = context.currentTime;
+  for (const offset of [0, 0.26]) {
+    const start = now + offset;
+    const siren = context.createOscillator();
+    siren.type = 'square';
+    siren.frequency.setValueAtTime(520, start);
+    siren.frequency.exponentialRampToValueAtTime(980, start + 0.18);
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2200;
+    siren.connect(filter).connect(envelope(context, start, 0.01, 0.22, 0.2));
+    siren.start(start);
+    siren.stop(start + 0.24);
+  }
+}

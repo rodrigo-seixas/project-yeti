@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { playCapture, playCrash, playYetiTrip, playYetiWarning } from '../audio/sfx';
+import { playCapture, playCrash, playYetiAlarm, playYetiTrip, playYetiWarning } from '../audio/sfx';
 import { createBestScoreStore, type BestScoreStore } from '../game/bestScore';
 import {
   YETI_MOUND_STALL_MS,
@@ -39,9 +39,11 @@ const STATS_X = 14;
 const STATS_Y = 10;
 const STATS_GAP = 22;
 // Yeti alarm (#23): bottom-edge glow while the Yeti approaches from below the screen.
-const ALARM_BAND_HEIGHT = 90;
-const ALARM_CORNER_RADIUS = 260;
-const ALARM_PULSE_MS = 110;
+const ALARM_BAND_HEIGHT = 45;
+const ALARM_CORNER_RADIUS = 130;
+// A short alert: 4 quick blinks, each ALARM_BLINK_MS long.
+const ALARM_BLINKS = 4;
+const ALARM_BLINK_MS = 260;
 const ALARM_VISIBLE_MARGIN = 20;
 const HUD_DEPTH = 10_000;
 // Sprite size and anchor per obstacle at the skier's row, close to the old graybox shapes.
@@ -81,6 +83,8 @@ export class RunScene extends Phaser.Scene {
   private chaseLabel!: Phaser.GameObjects.Text;
   // Red glow along the bottom edges that flashes while the Yeti is about to come on screen.
   private yetiAlarm!: Phaser.GameObjects.Image;
+  private wasYetiComing = false;
+  private alarmStartedAt = -Infinity;
   private yeti!: Phaser.GameObjects.Image;
   private yetiBaseScale = 1;
   private yetiState: YetiState = 'distant';
@@ -113,6 +117,8 @@ export class RunScene extends Phaser.Scene {
     this.yetiStunnedUntil = 0;
     this.yetiTrippedUntil = 0;
     this.yetiTripMessageUntil = 0;
+    this.wasYetiComing = false;
+    this.alarmStartedAt = -Infinity;
     this.runElapsed = 0;
     this.isPaused = false;
   }
@@ -205,16 +211,24 @@ export class RunScene extends Phaser.Scene {
     this.bestLabel.x = this.timeLabel.x + this.timeLabel.width + STATS_GAP;
   }
 
-  // The alarm flashes while the Yeti is chasing but still below the screen: when it first
-  // closes in, and again if a trip knocks it back out of view.
+  // A short alert (4 quick blinks and a double siren) when the Yeti starts closing in from
+  // below the screen, and again if a trip knocks it back out of view.
   private updateYetiAlarm(): void {
     const isComing = this.yeti.visible && this.yeti.y > GAME_HEIGHT - ALARM_VISIBLE_MARGIN;
-    if (!isComing) {
+    if (isComing && !this.wasYetiComing) {
+      this.alarmStartedAt = this.runElapsed;
+      this.playSound(playYetiAlarm);
+    }
+    this.wasYetiComing = isComing;
+
+    const sinceStart = this.runElapsed - this.alarmStartedAt;
+    if (sinceStart >= ALARM_BLINKS * ALARM_BLINK_MS) {
       this.yetiAlarm.setAlpha(0);
       return;
     }
-    const pulse = 0.5 + 0.5 * Math.sin(this.runElapsed / ALARM_PULSE_MS);
-    this.yetiAlarm.setAlpha(0.2 + 0.7 * pulse);
+    // Each blink fades in and out once (a half sine wave).
+    const phase = (sinceStart % ALARM_BLINK_MS) / ALARM_BLINK_MS;
+    this.yetiAlarm.setAlpha(Math.sin(phase * Math.PI) * 0.9);
   }
 
   // Draws the alarm once: a red band fading up from the bottom edge, stronger in both corners.
