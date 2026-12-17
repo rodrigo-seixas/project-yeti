@@ -97,3 +97,8 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 - Should the Yeti appear after a fixed delay, at a distance milestone, or adapt to player performance?
 - Does a collision slow the skier, create a brief stun, or simply increase pursuit pressure?
 - ~~Is the game better with one-hit capture at Yeti contact, or a short final escape window?~~ Resolved: capture is inevitable in the MVP, no escape window.
+
+## HUD and Yeti alarm (#23)
+
+- No HUD panels: run stats sit in one outlined row at the top left, and the Yeti status and short messages ("YETI TROPEÇOU!", "NEVE PESADA") sit in outlined text at the top right.
+- While the Yeti is chasing but still below the screen, a red glow pulses along the bottom edge and corners, like a flashing alarm. It shows when the Yeti first closes in, and again if a trip knocks it back out of view.

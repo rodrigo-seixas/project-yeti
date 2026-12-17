@@ -38,6 +38,11 @@ const OBSTACLE_INSET = 38;
 const STATS_X = 14;
 const STATS_Y = 10;
 const STATS_GAP = 22;
+// Yeti alarm (#23): bottom-edge glow while the Yeti approaches from below the screen.
+const ALARM_BAND_HEIGHT = 90;
+const ALARM_CORNER_RADIUS = 260;
+const ALARM_PULSE_MS = 110;
+const ALARM_VISIBLE_MARGIN = 20;
 const HUD_DEPTH = 10_000;
 // Sprite size and anchor per obstacle at the skier's row, close to the old graybox shapes.
 // The anchor puts the model's base, not its centre, on the collision point.
@@ -74,6 +79,8 @@ export class RunScene extends Phaser.Scene {
   private slowedUntil = 0;
   private statusLabel!: Phaser.GameObjects.Text;
   private chaseLabel!: Phaser.GameObjects.Text;
+  // Red glow along the bottom edges that flashes while the Yeti is about to come on screen.
+  private yetiAlarm!: Phaser.GameObjects.Image;
   private yeti!: Phaser.GameObjects.Image;
   private yetiBaseScale = 1;
   private yetiState: YetiState = 'distant';
@@ -118,9 +125,8 @@ export class RunScene extends Phaser.Scene {
     this.skier.setScale(SKIER_SPRITE_WIDTH / this.skier.width);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
-    // The right panel still holds the Yeti status (#23). The run stats sit in one compact row
-    // with no panel, so they don't hide the slope; a light outline keeps them readable on snow.
-    this.add.rectangle(GAME_WIDTH - 16, 14, 470, 72, 0xf4f9fc, 0.82).setOrigin(1, 0).setDepth(HUD_DEPTH - 1);
+    // No HUD panels (#23): run stats sit in one compact row at the top left and the Yeti status
+    // at the top right, with a light outline that keeps them readable on snow.
     const statStyle = {
       color: '#193547', fontFamily: 'monospace', fontSize: '15px', fontStyle: 'bold',
       stroke: '#f4f9fc', strokeThickness: 3,
@@ -130,12 +136,11 @@ export class RunScene extends Phaser.Scene {
     this.bestStore = createBestScoreStore();
     this.bestLabel = this.add.text(STATS_X, STATS_Y, `RECORDE ${this.bestStore.get()} m`, { ...statStyle, color: '#476b7d' }).setDepth(HUD_DEPTH);
     this.layoutStats();
-    this.statusLabel = this.add.text(GAME_WIDTH - 28, 24, '', {
-      color: '#8d3d2d', fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold',
-    }).setOrigin(1, 0).setDepth(HUD_DEPTH);
-    this.chaseLabel = this.add.text(GAME_WIDTH - 28, 58, 'YETI DISTANTE', {
-      color: '#476b7d', fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold',
-    }).setOrigin(1, 0).setDepth(HUD_DEPTH);
+    this.chaseLabel = this.add.text(GAME_WIDTH - STATS_X, STATS_Y, 'YETI DISTANTE', { ...statStyle, color: '#476b7d' })
+      .setOrigin(1, 0).setDepth(HUD_DEPTH);
+    this.statusLabel = this.add.text(GAME_WIDTH - STATS_X, STATS_Y + 24, '', { ...statStyle, fontSize: '17px', color: '#8d3d2d' })
+      .setOrigin(1, 0).setDepth(HUD_DEPTH);
+    this.yetiAlarm = this.add.image(0, 0, this.createAlarmTexture()).setOrigin(0, 0).setDepth(HUD_DEPTH - 1).setAlpha(0);
     this.yeti = this.add.image(GAME_WIDTH / 2, YETI_START_Y, 'yeti-run1').setOrigin(0.5, 0.6);
     this.yetiBaseScale = YETI_SPRITE_WIDTH / this.yeti.width;
     this.yeti.setVisible(false);
@@ -191,12 +196,47 @@ export class RunScene extends Phaser.Scene {
     this.moveObstacles(downhillAmount);
     if (!this.isRunning) return;
     this.updateYeti(step, isSlowed);
+    this.updateYetiAlarm();
   }
 
   // Places distance, time and best side by side; widths change as the numbers grow.
   private layoutStats(): void {
     this.timeLabel.x = this.distanceLabel.x + this.distanceLabel.width + STATS_GAP;
     this.bestLabel.x = this.timeLabel.x + this.timeLabel.width + STATS_GAP;
+  }
+
+  // The alarm flashes while the Yeti is chasing but still below the screen: when it first
+  // closes in, and again if a trip knocks it back out of view.
+  private updateYetiAlarm(): void {
+    const isComing = this.yeti.visible && this.yeti.y > GAME_HEIGHT - ALARM_VISIBLE_MARGIN;
+    if (!isComing) {
+      this.yetiAlarm.setAlpha(0);
+      return;
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(this.runElapsed / ALARM_PULSE_MS);
+    this.yetiAlarm.setAlpha(0.2 + 0.7 * pulse);
+  }
+
+  // Draws the alarm once: a red band fading up from the bottom edge, stronger in both corners.
+  private createAlarmTexture(): string {
+    const key = 'yeti-alarm';
+    if (this.textures.exists(key)) return key;
+    const texture = this.textures.createCanvas(key, GAME_WIDTH, GAME_HEIGHT)!;
+    const context = texture.getContext();
+    const band = context.createLinearGradient(0, GAME_HEIGHT, 0, GAME_HEIGHT - ALARM_BAND_HEIGHT);
+    band.addColorStop(0, 'rgba(214, 48, 36, 0.75)');
+    band.addColorStop(1, 'rgba(214, 48, 36, 0)');
+    context.fillStyle = band;
+    context.fillRect(0, GAME_HEIGHT - ALARM_BAND_HEIGHT, GAME_WIDTH, ALARM_BAND_HEIGHT);
+    for (const cornerX of [0, GAME_WIDTH]) {
+      const corner = context.createRadialGradient(cornerX, GAME_HEIGHT, 0, cornerX, GAME_HEIGHT, ALARM_CORNER_RADIUS);
+      corner.addColorStop(0, 'rgba(214, 48, 36, 0.85)');
+      corner.addColorStop(1, 'rgba(214, 48, 36, 0)');
+      context.fillStyle = corner;
+      context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    }
+    texture.refresh();
+    return key;
   }
 
   private setPaused(paused: boolean): void {
@@ -378,6 +418,7 @@ export class RunScene extends Phaser.Scene {
     this.isRunning = false;
     this.time.paused = true;
     this.statusLabel.setText('');
+    this.yetiAlarm.setAlpha(0);
     this.skier.setTexture('skier-crashed');
     const distance = pixelsToMetres(this.distance);
     const { best, isNewRecord } = this.bestStore.submit(distance);
@@ -434,7 +475,7 @@ export class RunScene extends Phaser.Scene {
 
     if (this.yeti.y > SKIER_Y + 108) {
       this.yetiState = 'approaching';
-      this.chaseLabel.setText('YETI APROXIMANDO');
+      this.chaseLabel.setText('YETI APROXIMANDO').setColor('#476b7d');
     } else {
       if (this.yetiState !== 'pursuing') this.playSound(playYetiWarning);
       this.yetiState = 'pursuing';
