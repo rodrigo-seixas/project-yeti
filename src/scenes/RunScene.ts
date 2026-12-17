@@ -211,11 +211,12 @@ export class RunScene extends Phaser.Scene {
     this.bestLabel.x = this.timeLabel.x + this.timeLabel.width + STATS_GAP;
   }
 
-  // A short alert (4 quick blinks and a double siren) when the Yeti starts closing in from
-  // below the screen, and again if a trip knocks it back out of view.
+  // A short alert (4 quick blinks and a double siren) when the Yeti first starts closing in
+  // from below the screen.
   private updateYetiAlarm(): void {
     const isComing = this.yeti.visible && this.yeti.y > GAME_HEIGHT - ALARM_VISIBLE_MARGIN;
-    if (isComing && !this.wasYetiComing) {
+    // Only once per run, when the Yeti first shows up: repeating it after trips got in the way.
+    if (isComing && !this.wasYetiComing && this.alarmStartedAt === -Infinity) {
       this.alarmStartedAt = this.runElapsed;
       this.playSound(playYetiAlarm);
     }
