@@ -104,3 +104,9 @@ Build: Yeti trips on trees and rocks (PR 22).
 - Best run went from ~525 m to **1548 m**. "The Yeti hits the obstacles and loses some speed, so the game gets more interesting and makes me play longer."
 - The skill ceiling now moves with play, which is the spec 003 goal. Still the designer's view only: external players are next.
 - **HUD:** the translucent white panels hide part of the slope. Left panel (distance, time, best) replaced the same day with one compact outlined row and no panel. Right panel (Yeti status) is logged as #23.
+
+## 2026-12-16 — Session 8 (designer, alarm and new mound)
+
+- New best: **2258 m in 1:50**.
+- Alarm and glow repeated after every trip and got in the way. Changed: they fire once per run, when the Yeti first appears.
+- Puffy mound reads much better, but had too many puffs. Changed: one big puff, two smaller side puffs and a flat base, after the designer's second reference.

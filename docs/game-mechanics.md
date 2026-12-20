@@ -101,4 +101,4 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 ## HUD and Yeti alarm (#23)
 
 - No HUD panels: run stats sit in one outlined row at the top left, and the Yeti status and short messages ("YETI TROPEÇOU!", "NEVE PESADA") sit in outlined text at the top right.
-- While the Yeti is chasing but still below the screen, a short alert fires: a red glow along the bottom edge and corners blinks 4 times (about 1 s) and a double siren plays. It fires when the Yeti first closes in, and again if a trip knocks it back out of view.
+- While the Yeti is chasing but still below the screen, a short alert fires: a red glow along the bottom edge and corners blinks 4 times (about 1 s) and a double siren plays. It fires only once per run, when the Yeti first closes in.

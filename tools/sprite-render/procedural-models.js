@@ -78,37 +78,32 @@ function createRock() {
 }
 
 function createMound() {
-  // A soft, puffy snow pile (designer references, #14): smooth rounded puffs heaped on a low,
-  // flat base, pale with blue shading. Round and soft, so it never reads as a faceted grey rock.
+  // A soft snow pile (designer reference, #14): one big rounded puff flanked by two smaller
+  // ones, sitting on a low, flat snow base. Few, large, smooth shapes read as soft snow,
+  // never as a faceted grey rock.
   const mound = new THREE.Group();
-  const snow = new THREE.MeshStandardMaterial({ color: 0xe4f0fa, roughness: 0.7 });
-  const random = seeded(19);
-  const puff = (radius, x, y, z) => {
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), snow);
-    sphere.scale.set(1, 0.78, 1);
+  const snow = new THREE.MeshStandardMaterial({ color: 0xe8f2fa, roughness: 0.7 });
+  const puff = (radius, x, y, z, squash = 0.85) => {
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 20), snow);
+    sphere.scale.set(1, squash, 1);
     sphere.position.set(x, y, z);
     mound.add(sphere);
   };
-  // Overlapping puffs in shrinking rings make a soft, lumpy heap that tapers to the top.
-  const rings = [
-    { count: 11, radius: 0.92, puff: 0.38, y: 0.16 },
-    { count: 8, radius: 0.62, puff: 0.38, y: 0.4 },
-    { count: 5, radius: 0.32, puff: 0.34, y: 0.66 },
-  ];
-  for (const ring of rings) {
-    for (let index = 0; index < ring.count; index += 1) {
-      const angle = (index / ring.count) * Math.PI * 2 + random() * 0.4;
-      const size = ring.puff * (0.8 + random() * 0.4);
-      puff(size, Math.cos(angle) * ring.radius * 1.15, ring.y + (random() - 0.5) * 0.08, Math.sin(angle) * ring.radius);
-    }
-  }
-  puff(0.62, 0, 0.3, 0);
-  puff(0.34, 0, 0.86, 0);
+  // Big centre puff with a smaller bump on top, and one smaller puff on each side.
+  puff(0.62, 0, 0.42, -0.05);
+  puff(0.44, -0.14, 0.7, -0.02, 0.75);
+  puff(0.42, -0.72, 0.26, 0.12);
+  puff(0.36, 0.74, 0.22, 0.14);
+  puff(0.24, -0.98, 0.14, 0.28);
+  puff(0.2, 0.98, 0.12, 0.3);
 
-  // Faint blue contact shadow grounds the pile on the slope.
+  // Low, flat snow base the puffs sit on.
+  const base = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), snow);
+  base.scale.set(1.3, 0.09, 0.85);
+  mound.add(base);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.25, 28), new THREE.MeshBasicMaterial({ color: 0xc6dbea }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.scale.set(1.15, 0.95, 1);
+  shadow.scale.set(1.08, 0.72, 1);
   shadow.position.y = 0.005;
   mound.add(shadow);
   return mound;
