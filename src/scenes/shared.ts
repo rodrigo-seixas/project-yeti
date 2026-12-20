@@ -4,7 +4,7 @@ export const GAME_WIDTH = 960;
 export const GAME_HEIGHT = 540;
 
 const SPRITES = [
-  'tree', 'rock', 'mound',
+  'tree', 'rock', 'mound', 'ramp',
   'skier-straight', 'skier-left', 'skier-right', 'skier-crashed',
   'yeti-run1', 'yeti-run2', 'yeti-catch',
 ];

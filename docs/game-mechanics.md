@@ -102,3 +102,10 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 
 - No HUD panels: run stats sit in one outlined row at the top left, and the Yeti status and short messages ("YETI TROPEÇOU!", "NEVE PESADA") sit in outlined text at the top right.
 - While the Yeti is chasing but still below the screen, a short alert fires: a red glow along the bottom edge and corners blinks 4 times (about 1 s) and a double siren plays. It fires only once per run, when the Yeti first closes in.
+
+## Jump ramps (spec 004)
+
+- Ice ramps appear from 20 s of run time, one every 7–10 s, in a lane clear of the obstacles near the top of the slope.
+- Skiing over a ramp starts a 900 ms jump: the skier is lifted on an arc with a shadow left on the snow, ignores trees, rocks and mounds, and goes downhill × 1.4. Collisions stay off for 150 ms after landing.
+- On take-off the Yeti is pushed back 30 px (never past its start), and it does not approach while the skier is in the air. The Yeti runs over ramps with no effect.
+- Feedback: "SALTO!" in the message area, a whoosh on take-off and a snow crunch on landing.

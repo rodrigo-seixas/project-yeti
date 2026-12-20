@@ -8,6 +8,7 @@ export function createProceduralModel(name) {
   if (name === 'tree') return createPine();
   if (name === 'rock') return createRock();
   if (name === 'mound') return createMound();
+  if (name === 'ramp') return createRamp();
   if (name.startsWith('skier')) return createSkier(name.split('-')[1] ?? 'straight');
   if (name.startsWith('yeti')) return createYeti(name.split('-')[1] ?? 'run1');
   throw new Error(`Unknown procedural model: ${name}`);
@@ -107,6 +108,51 @@ function createMound() {
   shadow.position.y = 0.005;
   mound.add(shadow);
   return mound;
+}
+
+function createRamp() {
+  // An ice jump ramp (spec 004): a pale blue wedge whose riding surface rises away from the
+  // camera, glossy on top with darker ice sides, so it reads as hard ice, not soft snow.
+  const ramp = new THREE.Group();
+  const halfWidth = 0.65;
+  const near = 0.8;
+  const far = -0.8;
+  const height = 0.6;
+  const a = [-halfWidth, 0, near];
+  const b = [halfWidth, 0, near];
+  const c = [-halfWidth, 0, far];
+  const d = [halfWidth, 0, far];
+  const e = [-halfWidth, height, far];
+  const f = [halfWidth, height, far];
+  const triangles = (...points) => new Float32Array(points.flat());
+  const mesh = (positions, material) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    return new THREE.Mesh(geometry, material);
+  };
+  const top = new THREE.MeshStandardMaterial({ color: 0xc4ecfd, roughness: 0.2, side: THREE.DoubleSide });
+  const sides = new THREE.MeshStandardMaterial({ color: 0x5aa4d1, roughness: 0.4, flatShading: true, side: THREE.DoubleSide });
+  const wedge = new THREE.Group();
+  wedge.add(mesh(triangles(a, b, f, a, f, e), top));
+  wedge.add(mesh(triangles(a, e, c, b, d, f, c, e, f, c, f, d), sides));
+  // A slight turn shows one ice side, so the wedge reads as 3D instead of a flat panel.
+  wedge.rotation.y = -0.45;
+  ramp.add(wedge);
+  // Two darker stripes run up the riding surface and show the jump's direction.
+  const slope = Math.atan2(height, near - far);
+  for (const x of [-0.32, 0.32]) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 1.62), new THREE.MeshBasicMaterial({ color: 0x3f87b8 }));
+    stripe.rotation.x = slope;
+    stripe.position.set(x, height / 2 + 0.012, 0);
+    wedge.add(stripe);
+  }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.05, 24), new THREE.MeshBasicMaterial({ color: 0xc6dbea }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.scale.set(0.85, 1, 1);
+  shadow.position.y = 0.005;
+  ramp.add(shadow);
+  return ramp;
 }
 
 // Original skier seen from behind, skiing away from the camera.

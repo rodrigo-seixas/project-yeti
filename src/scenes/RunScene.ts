@@ -1,11 +1,19 @@
 import Phaser from 'phaser';
-import { playCapture, playCrash, playYetiAlarm, playYetiTrip, playYetiWarning } from '../audio/sfx';
+import { playCapture, playCrash, playJumpLand, playJumpTakeoff, playYetiAlarm, playYetiTrip, playYetiWarning } from '../audio/sfx';
 import { createBestScoreStore, type BestScoreStore } from '../game/bestScore';
 import {
+  JUMP_AIR_MS,
+  MIN_LANE_GAP,
+  YETI_JUMP_PUSHBACK,
   YETI_MOUND_STALL_MS,
   YETI_TRIP_STUN_MS,
   canYetiTrip,
+  downhillMultiplier,
   formatRunTime,
+  isAirborne,
+  isCollisionImmune,
+  jumpHeight,
+  nextRampAt,
   pickObstacleKind,
   pickRowLanes,
   type ObstacleKind,
@@ -55,6 +63,18 @@ const OBSTACLE_SPRITES: Record<ObstacleKind, { width: number; originY: number }>
   mound: { width: 68, originY: 0.6 },
 };
 
+// Ramps (spec 004): on-screen width at the skier's row, anchor and hit radius.
+const RAMP_SPRITE = { width: 66, originY: 0.62 };
+const RAMP_RADIUS = 28;
+const RAMP_SPAWN_Y = -50;
+const JUMP_MESSAGE_MS = 900;
+
+interface Ramp {
+  display: Phaser.GameObjects.Image;
+  lane: number;
+  baseScale: number;
+}
+
 type YetiState = 'distant' | 'approaching' | 'pursuing';
 
 
@@ -77,6 +97,14 @@ export class RunScene extends Phaser.Scene {
   private distance = 0;
   private snowLines: Phaser.GameObjects.Line[] = [];
   private obstacles: Obstacle[] = [];
+  private ramps: Ramp[] = [];
+  private nextRampAtMs = 0;
+  // Run time (ms) when the current or last jump lands; 0 means no jump yet.
+  private jumpEndsAt = 0;
+  private wasAirborne = false;
+  private jumpMessageUntil = 0;
+  private skierShadow!: Phaser.GameObjects.Ellipse;
+  private skierBaseScale = 1;
   private forest: { display: Phaser.GameObjects.Image; lane: number; baseScale: number }[] = [];
   private isRunning = true;
   private slowedUntil = 0;
@@ -111,6 +139,11 @@ export class RunScene extends Phaser.Scene {
     this.distance = 0;
     this.snowLines = [];
     this.obstacles = [];
+    this.ramps = [];
+    this.nextRampAtMs = nextRampAt(null, Math.random);
+    this.jumpEndsAt = 0;
+    this.wasAirborne = false;
+    this.jumpMessageUntil = 0;
     this.forest = [];
     this.isRunning = true;
     this.slowedUntil = 0;
@@ -129,7 +162,10 @@ export class RunScene extends Phaser.Scene {
     this.createSnowLines();
 
     this.skier = this.add.image(GAME_WIDTH / 2, SKIER_Y, 'skier-straight').setOrigin(0.5, 0.7).setDepth(SKIER_Y);
-    this.skier.setScale(SKIER_SPRITE_WIDTH / this.skier.width);
+    this.skierBaseScale = SKIER_SPRITE_WIDTH / this.skier.width;
+    this.skier.setScale(this.skierBaseScale);
+    // Shadow on the snow under the skier, shown only while airborne.
+    this.skierShadow = this.add.ellipse(GAME_WIDTH / 2, SKIER_Y + 4, 34, 10, 0x7f9fb5, 0.45).setDepth(SKIER_Y - 1).setVisible(false);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     // No HUD panels (#23): run stats sit in one compact row at the top left and the Yeti status
@@ -186,23 +222,32 @@ export class RunScene extends Phaser.Scene {
     this.runElapsed += frameMs;
     const step = frameMs / 1000;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
-    const isSlowed = this.runElapsed < this.slowedUntil;
-    const speedMultiplier = isSlowed ? 0.48 : 1;
-    this.skier.x = Phaser.Math.Clamp(this.skier.x + direction * SKIER_SPEED * speedMultiplier * step, this.slopeLeftAt(SKIER_Y, 20), this.slopeRightAt(SKIER_Y, 20));
+    const airborne = isAirborne(this.runElapsed, this.jumpEndsAt);
+    // A mound can't slow a skier in the air.
+    const isSlowed = !airborne && this.runElapsed < this.slowedUntil;
+    const steerMultiplier = isSlowed ? downhillMultiplier(true, false) : 1;
+    this.skier.x = Phaser.Math.Clamp(this.skier.x + direction * SKIER_SPEED * steerMultiplier * step, this.slopeLeftAt(SKIER_Y, 20), this.slopeRightAt(SKIER_Y, 20));
     this.skier.setTexture(direction < 0 ? 'skier-left' : direction > 0 ? 'skier-right' : 'skier-straight');
+    this.updateJumpLook(airborne);
 
-    const downhillAmount = DOWNHILL_SPEED * speedMultiplier * step;
+    const downhillAmount = DOWNHILL_SPEED * downhillMultiplier(isSlowed, airborne) * step;
     this.distance += downhillAmount;
     this.distanceLabel.setText(`DISTÂNCIA ${pixelsToMetres(this.distance)} m`);
     this.timeLabel.setText(`TEMPO ${formatRunTime(this.runElapsed)}`);
     this.layoutStats();
     if (this.runElapsed < this.yetiTripMessageUntil) this.statusLabel.setText('YETI TROPEÇOU!').setColor('#2f6b4f');
+    else if (this.runElapsed < this.jumpMessageUntil) this.statusLabel.setText('SALTO!').setColor('#2f6b8f');
     else this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '').setColor('#8d3d2d');
     this.moveSnowLines(downhillAmount);
     this.moveForest(downhillAmount);
     this.moveObstacles(downhillAmount);
+    this.moveRamps(downhillAmount);
     if (!this.isRunning) return;
-    this.updateYeti(step, isSlowed);
+    if (this.runElapsed >= this.nextRampAtMs) {
+      this.spawnRamp();
+      this.nextRampAtMs = nextRampAt(this.nextRampAtMs, Math.random);
+    }
+    this.updateYeti(step, isSlowed, airborne);
     this.updateYetiAlarm();
   }
 
@@ -398,7 +443,8 @@ export class RunScene extends Phaser.Scene {
       // Only a Yeti the player can see trips, so trips read as the player's doing.
       if (this.isRunning && this.yeti.visible && this.yeti.y < GAME_HEIGHT) this.checkYetiTrip(obstacle);
 
-      const isColliding = Phaser.Math.Distance.Between(this.skier.x, this.skier.y, obstacle.display.x, obstacle.display.y) < obstacle.radius * this.depthScaleAt(obstacle.display.y) + 15;
+      if (isCollisionImmune(this.runElapsed, this.jumpEndsAt)) return true;
+      const isColliding = Phaser.Math.Distance.Between(this.skier.x, SKIER_Y, obstacle.display.x, obstacle.display.y) < obstacle.radius * this.depthScaleAt(obstacle.display.y) + 15;
       if (!isColliding) return true;
 
       if (obstacle.kind === 'mound') {
@@ -411,6 +457,58 @@ export class RunScene extends Phaser.Scene {
       this.endRun('crash');
       return true;
     });
+  }
+
+  // Spec 004: a ramp gets its own lane, clear of the obstacles near the top of the slope.
+  private spawnRamp(): void {
+    const nearbyLanes = this.obstacles.filter((obstacle) => obstacle.display.y < RAMP_SPAWN_Y + 140).map((obstacle) => obstacle.lane);
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const lane = Phaser.Math.FloatBetween(-0.9, 0.9);
+      if (nearbyLanes.some((other) => Math.abs(other - lane) < MIN_LANE_GAP)) continue;
+      const display = this.add.image(this.laneToX(lane, RAMP_SPAWN_Y), RAMP_SPAWN_Y, 'ramp').setOrigin(0.5, RAMP_SPRITE.originY);
+      this.ramps.push({ display, lane, baseScale: RAMP_SPRITE.width / display.width });
+      return;
+    }
+    // No clear lane this time: skip it rather than block the skier.
+  }
+
+  private moveRamps(amount: number): void {
+    for (const ramp of this.ramps) {
+      ramp.display.y += amount * this.depthScaleAt(ramp.display.y);
+      ramp.display.x = this.laneToX(ramp.lane, ramp.display.y);
+      ramp.display.setScale(this.depthScaleAt(ramp.display.y) * ramp.baseScale);
+      // Ramps lie flat on the snow, so they draw just behind anything at the same row.
+      ramp.display.setDepth(ramp.display.y - 30);
+    }
+    this.ramps = this.ramps.filter((ramp) => {
+      if (ramp.display.y > GAME_HEIGHT + 60) {
+        ramp.display.destroy();
+        return false;
+      }
+      if (!this.isRunning || isAirborne(this.runElapsed, this.jumpEndsAt)) return true;
+      const reach = RAMP_RADIUS * this.depthScaleAt(ramp.display.y) + 10;
+      if (Phaser.Math.Distance.Between(this.skier.x, SKIER_Y, ramp.display.x, ramp.display.y) < reach) this.startJump();
+      return true;
+    });
+  }
+
+  private startJump(): void {
+    this.jumpEndsAt = this.runElapsed + JUMP_AIR_MS;
+    this.jumpMessageUntil = this.runElapsed + JUMP_MESSAGE_MS;
+    this.slowedUntil = 0;
+    if (this.yeti.visible) this.yeti.y = yetiYAfterTrip(this.yeti.y, YETI_START_Y, YETI_JUMP_PUSHBACK);
+    this.playSound(playJumpTakeoff);
+  }
+
+  // Lifts the skier along the jump arc, with a shadow left on the snow; thud on landing.
+  private updateJumpLook(airborne: boolean): void {
+    const lift = jumpHeight(this.runElapsed, this.jumpEndsAt);
+    this.skier.y = SKIER_Y - lift;
+    this.skier.setScale(this.skierBaseScale * (1 + lift / 200));
+    this.skier.setDepth(SKIER_Y + (airborne ? 200 : 0));
+    this.skierShadow.setVisible(airborne).setPosition(this.skier.x, SKIER_Y + 4).setScale(1 - lift / 90);
+    if (this.wasAirborne && !airborne) this.playSound(playJumpLand);
+    this.wasAirborne = airborne;
   }
 
   // Spec 003: an obstacle that reaches the Yeti's row trips it (tree, rock) or stalls it (mound).
@@ -464,7 +562,7 @@ export class RunScene extends Phaser.Scene {
     this.add.container(0, 0, items).setDepth(HUD_DEPTH + 10);
   }
 
-  private updateYeti(step: number, isSkierSlowed: boolean): void {
+  private updateYeti(step: number, isSkierSlowed: boolean, isSkierAirborne: boolean): void {
     const isTripped = this.runElapsed < this.yetiTrippedUntil;
     const isStunned = this.runElapsed < this.yetiStunnedUntil;
     if (this.yeti.visible && isTripped) {
@@ -478,7 +576,8 @@ export class RunScene extends Phaser.Scene {
     this.yeti.setAngle(0);
     if (this.yeti.visible && isStunned) return;
 
-    const approachSpeed = yetiApproachSpeed(this.runElapsed, isSkierSlowed, isStunned);
+    // The Yeti can't gain on a skier in the air.
+    const approachSpeed = yetiApproachSpeed(this.runElapsed, isSkierSlowed, isStunned || isSkierAirborne);
     if (approachSpeed === 0) return;
 
     this.yeti.setVisible(true);
@@ -498,7 +597,7 @@ export class RunScene extends Phaser.Scene {
       this.chaseLabel.setText('YETI EM PERSEGUIÇÃO').setColor('#8d3d2d');
     }
 
-    if (this.yetiState === 'pursuing' && Phaser.Math.Distance.Between(this.skier.x, this.skier.y, this.yeti.x, this.yeti.y) < 47) {
+    if (this.yetiState === 'pursuing' && Phaser.Math.Distance.Between(this.skier.x, SKIER_Y, this.yeti.x, this.yeti.y) < 47) {
       this.yeti.setTexture('yeti-catch');
       this.playSound(playCapture);
       this.endRun('caught');
