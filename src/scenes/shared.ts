@@ -5,6 +5,7 @@ export const GAME_HEIGHT = 540;
 
 const SPRITES = [
   'tree', 'rock', 'mound', 'ramp',
+  'lift-tower', 'lift-chair', 'lodge',
   'skier-straight', 'skier-left', 'skier-right', 'skier-crashed',
   'yeti-run1', 'yeti-run2', 'yeti-catch',
 ];

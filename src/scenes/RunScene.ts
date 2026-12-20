@@ -75,6 +75,31 @@ interface Ramp {
   baseScale: number;
 }
 
+// Scenery outside the slope (#33). Lanes are on the full slope width: |lane| > 1 is off the snow.
+interface ScenerySprite {
+  display: Phaser.GameObjects.Image;
+  lane: number;
+  baseScale: number;
+  // Added to the screen-y depth: negative keeps flat things (snow tufts) under upright ones.
+  depthBias: number;
+}
+const TUFT_SPAWN_MS = 140;
+const LIFT_LANE = 1.38;
+// Tower height (px at the skier's row) where the cables run, and the cable's sideways offset.
+const LIFT_CABLE_HEIGHT = 56;
+const LIFT_CABLE_LANE_OFFSET = 0.045;
+const LIFT_TOWER_WIDTH = 40;
+const LIFT_TOWER_SPAWN_MS = 2_600;
+const LIFT_CHAIR_WIDTH = 30;
+const LIFT_CHAIR_SPAWN_MS = 1_400;
+// Chairs climb faster than the skier descends, so they visibly go up the screen.
+const LIFT_CHAIR_SPEED = 320;
+const LIFT_DEPTH = 700;
+const LODGE_LANE = -1.5;
+const LODGE_WIDTH = 118;
+const LODGE_FIRST_MS = 2_000;
+const LODGE_INTERVAL_MS = 20_000;
+
 type YetiState = 'distant' | 'approaching' | 'pursuing';
 
 
@@ -105,7 +130,9 @@ export class RunScene extends Phaser.Scene {
   private jumpMessageUntil = 0;
   private skierShadow!: Phaser.GameObjects.Ellipse;
   private skierBaseScale = 1;
-  private forest: { display: Phaser.GameObjects.Image; lane: number; baseScale: number }[] = [];
+  private forest: ScenerySprite[] = [];
+  private liftChairs: ScenerySprite[] = [];
+  private nextLodgeAt = LODGE_FIRST_MS;
   private isRunning = true;
   private slowedUntil = 0;
   private statusLabel!: Phaser.GameObjects.Text;
@@ -145,6 +172,8 @@ export class RunScene extends Phaser.Scene {
     this.wasAirborne = false;
     this.jumpMessageUntil = 0;
     this.forest = [];
+    this.liftChairs = [];
+    this.nextLodgeAt = LODGE_FIRST_MS;
     this.isRunning = true;
     this.slowedUntil = 0;
     this.yetiState = 'distant';
@@ -199,6 +228,10 @@ export class RunScene extends Phaser.Scene {
       this.game.events.off(Phaser.Core.Events.HIDDEN, pauseOnBlur);
     });
     this.time.addEvent({ delay: 320, callback: this.spawnForest, callbackScope: this, loop: true });
+    this.createScenery();
+    this.time.addEvent({ delay: TUFT_SPAWN_MS, callback: this.spawnSnowTufts, callbackScope: this, loop: true });
+    this.time.addEvent({ delay: LIFT_TOWER_SPAWN_MS, callback: () => this.spawnLiftTower(-80), loop: true });
+    this.time.addEvent({ delay: LIFT_CHAIR_SPAWN_MS, callback: () => this.spawnLiftChair(GAME_HEIGHT + 80), loop: true });
     this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
   }
 
@@ -240,6 +273,11 @@ export class RunScene extends Phaser.Scene {
     else this.statusLabel.setText(isSlowed ? 'NEVE PESADA' : '').setColor('#8d3d2d');
     this.moveSnowLines(downhillAmount);
     this.moveForest(downhillAmount);
+    this.moveLiftChairs(downhillAmount, step);
+    if (this.isRunning && this.runElapsed >= this.nextLodgeAt) {
+      this.spawnLodge();
+      this.nextLodgeAt += LODGE_INTERVAL_MS;
+    }
     this.moveObstacles(downhillAmount);
     this.moveRamps(downhillAmount);
     if (!this.isRunning) return;
@@ -355,13 +393,116 @@ export class RunScene extends Phaser.Scene {
   private spawnForest(): void {
     if (!this.isRunning) return;
     for (const side of [-1, 1]) {
+      // Keep a clearing around a fresh lodge, so trees don't grow through it.
+      if (side < 0 && this.forest.some((item) => item.display.texture.key === 'lodge' && item.display.y < 80)) continue;
       // Lane here is measured on the full slope width, so |lane| > 1.15 is always off the snow.
       const lane = side * Phaser.Math.FloatBetween(1.15, 2.1);
       const y = -60;
       // Muted, hazy tint keeps scenery visually apart from the obstacles that end a run.
       const tree = this.add.image(this.forestX(lane, y), y, 'tree').setOrigin(0.5, 0.8).setTint(0x7d95a3).setAlpha(0.75);
-      this.forest.push({ display: tree, lane, baseScale: (OBSTACLE_SPRITES.tree.width * Phaser.Math.FloatBetween(0.8, 1.2)) / tree.width });
+      this.forest.push({ display: tree, lane, baseScale: (OBSTACLE_SPRITES.tree.width * Phaser.Math.FloatBetween(0.8, 1.2)) / tree.width, depthBias: 0 });
     }
+  }
+
+  // Sets up the off-slope scenery present from the first frame: fluffy snow, lift cables,
+  // towers and chairs already spread along the line.
+  private createScenery(): void {
+    this.createSnowTuftTexture();
+    for (let y = -40; y < GAME_HEIGHT + 40; y += 30) this.spawnSnowTufts(y);
+    this.drawLiftCables();
+    for (let y = -80; y < GAME_HEIGHT + 80; y += LIFT_TOWER_SPAWN_MS / 1000 * DOWNHILL_SPEED * 0.6) this.spawnLiftTower(y);
+    for (let y = -60; y < GAME_HEIGHT + 80; y += 95) this.spawnLiftChair(y);
+  }
+
+  // A soft lump of powder: white bumps over a pale blue shadow, drawn once.
+  private createSnowTuftTexture(): void {
+    if (this.textures.exists('snow-tuft')) return;
+    const texture = this.textures.createCanvas('snow-tuft', 64, 28)!;
+    const context = texture.getContext();
+    context.fillStyle = 'rgba(150, 182, 204, 0.45)';
+    context.beginPath();
+    context.ellipse(33, 20, 28, 7, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#f7fbfe';
+    for (const [x, y, r] of [[20, 16, 9], [33, 12, 12], [46, 16, 9]]) {
+      context.beginPath();
+      context.ellipse(x, y, r * 1.2, r * 0.75, 0, 0, Math.PI * 2);
+      context.fill();
+    }
+    texture.refresh();
+  }
+
+  /** Fluffy powder outside the slope: small lumps that scroll with the scenery. */
+  private spawnSnowTufts(y = -40): void {
+    if (!this.isRunning) return;
+    for (const side of [-1, 1]) {
+      const lane = side * Phaser.Math.FloatBetween(1.06, 2.4);
+      const tuft = this.add.image(this.forestX(lane, y), y, 'snow-tuft').setOrigin(0.5, 0.7).setAlpha(Phaser.Math.FloatBetween(0.7, 1));
+      this.forest.push({ display: tuft, lane, baseScale: Phaser.Math.FloatBetween(0.5, 1.1), depthBias: -1_000 });
+    }
+  }
+
+  // The two lift cables follow the slope's perspective, so they are straight lines.
+  private drawLiftCables(): void {
+    const cables = this.add.graphics().setDepth(LIFT_DEPTH - 1);
+    cables.lineStyle(1.5, 0x4a5a66, 0.8);
+    for (const offset of [-LIFT_CABLE_LANE_OFFSET, LIFT_CABLE_LANE_OFFSET]) {
+      const [top, bottom] = [-120, GAME_HEIGHT + 120].map((y) => this.liftCablePoint(LIFT_LANE + offset, y));
+      cables.lineBetween(top.x, top.y, bottom.x, bottom.y);
+    }
+  }
+
+  /** Screen point of a lift cable above ground row `groundY`. */
+  private liftCablePoint(lane: number, groundY: number): Phaser.Math.Vector2 {
+    return new Phaser.Math.Vector2(this.forestX(lane, groundY), groundY - LIFT_CABLE_HEIGHT * this.depthScaleAt(groundY));
+  }
+
+  private spawnLiftTower(y: number): void {
+    if (!this.isRunning) return;
+    const tower = this.add.image(this.forestX(LIFT_LANE, y), y, 'lift-tower').setOrigin(0.5, 0.97);
+    this.forest.push({ display: tower, lane: LIFT_LANE, baseScale: LIFT_TOWER_WIDTH / tower.width, depthBias: 0 });
+  }
+
+  private spawnLiftChair(groundY: number): void {
+    if (!this.isRunning) return;
+    const chair = this.add.image(0, 0, 'lift-chair').setOrigin(0.5, 0.05).setDepth(LIFT_DEPTH);
+    chair.setData('groundY', groundY);
+    this.liftChairs.push({ display: chair, lane: LIFT_LANE + LIFT_CABLE_LANE_OFFSET, baseScale: LIFT_CHAIR_WIDTH / chair.width, depthBias: 0 });
+    this.placeLiftChair(this.liftChairs[this.liftChairs.length - 1]);
+  }
+
+  private placeLiftChair(chair: ScenerySprite): void {
+    const groundY = chair.display.getData('groundY') as number;
+    const point = this.liftCablePoint(chair.lane, groundY);
+    chair.display.setPosition(point.x, point.y).setScale(this.depthScaleAt(groundY) * chair.baseScale);
+  }
+
+  /** Chairs ride up the cable while the world scrolls down. */
+  private moveLiftChairs(amount: number, step: number): void {
+    this.liftChairs = this.liftChairs.filter((chair) => {
+      const groundY = chair.display.getData('groundY') as number;
+      const next = groundY + (amount - LIFT_CHAIR_SPEED * step) * this.depthScaleAt(groundY);
+      if (next < -140) {
+        chair.display.destroy();
+        return false;
+      }
+      chair.display.setData('groundY', next);
+      this.placeLiftChair(chair);
+      return true;
+    });
+  }
+
+  /** A log lodge on the left, like a ski station, every LODGE_INTERVAL_MS. */
+  private spawnLodge(): void {
+    const y = -70;
+    // Clear the trees already standing where the lodge goes.
+    this.forest = this.forest.filter((item) => {
+      const inClearing = item.display.texture.key === 'tree' && item.lane < -1.05 && item.lane > -2 && Math.abs(item.display.y - y) < 110;
+      if (inClearing) item.display.destroy();
+      return !inClearing;
+    });
+    const lodge = this.add.image(this.forestX(LODGE_LANE, y), y, 'lodge').setOrigin(0.5, 0.8);
+    this.forest.push({ display: lodge, lane: LODGE_LANE, baseScale: LODGE_WIDTH / lodge.width, depthBias: 0 });
   }
 
   private forestX(lane: number, y: number): number {
@@ -376,7 +517,7 @@ export class RunScene extends Phaser.Scene {
         return false;
       }
       tree.display.x = this.forestX(tree.lane, tree.display.y);
-      tree.display.setScale(this.depthScaleAt(tree.display.y) * tree.baseScale).setDepth(tree.display.y);
+      tree.display.setScale(this.depthScaleAt(tree.display.y) * tree.baseScale).setDepth(tree.display.y + tree.depthBias);
       return true;
     });
   }

@@ -109,3 +109,10 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 - Skiing over a ramp starts a 900 ms jump: the skier is lifted on an arc with a shadow left on the snow, ignores trees, rocks and mounds, and goes downhill × 1.4. Collisions stay off for 150 ms after landing.
 - On take-off the Yeti is pushed back 30 px (never past its start), and it does not approach while the skier is in the air. The Yeti runs over ramps with no effect.
 - Feedback: "SALTO!" in the message area, a whoosh on take-off and a snow crunch on landing.
+
+## Scenery outside the slope (#33)
+
+Decorative only, with no collision:
+- **Powder:** small lumps of fluffy snow scroll on both sides, under the trees, so the off-slope snow reads as softer than the groomed run.
+- **Chairlift (right):** two cables follow the slope's perspective, towers scroll down with the scenery, and chairs with two riders climb the cable.
+- **Lodge (left):** a log cabin with a snowy roof and lit windows appears every 20 s (the first at 2 s), with the trees around it cleared.
