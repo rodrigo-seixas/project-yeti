@@ -20,6 +20,9 @@ export const YETI_TRIP_STUN_MS = 1_000;
 export const YETI_MOUND_STALL_MS = 850;
 
 export const OBSTACLES_PER_ROW = 2;
+// Obstacle mix per spawn: tree 40%, rock 40%, mound 20%.
+export const OBSTACLE_KIND_POOL = ['tree', 'tree', 'rock', 'rock', 'mound'] as const;
+export type ObstacleKind = (typeof OBSTACLE_KIND_POOL)[number];
 // Minimum lane distance between obstacles of the same row. At the skier's row this leaves
 // a gap of roughly 90px between obstacle edges, wide enough for the skier to pass.
 export const MIN_LANE_GAP = 0.5;
@@ -70,4 +73,14 @@ export function canYetiTrip(runElapsedMs: number, stunnedUntilMs: number): boole
 /** Screen y after a trip: pushed back down, but never past where it started. */
 export function yetiYAfterTrip(yetiY: number, startY: number, pushback = YETI_TRIP_PUSHBACK): number {
   return Math.min(yetiY + pushback, startY);
+}
+
+/**
+ * Picks an obstacle kind uniformly from OBSTACLE_KIND_POOL. `random` returns numbers in [0, 1).
+ * (Phaser's RND.weightedPick is biased toward the start of the array, which made trees 57%,
+ * rocks 31% and mounds 12%.)
+ */
+export function pickObstacleKind(random: () => number): ObstacleKind {
+  const index = Math.min(Math.floor(random() * OBSTACLE_KIND_POOL.length), OBSTACLE_KIND_POOL.length - 1);
+  return OBSTACLE_KIND_POOL[index];
 }

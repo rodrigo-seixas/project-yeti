@@ -6,7 +6,9 @@ import {
   YETI_TRIP_STUN_MS,
   canYetiTrip,
   formatRunTime,
+  pickObstacleKind,
   pickRowLanes,
+  type ObstacleKind,
   pixelsToMetres,
   yetiApproachSpeed,
   yetiYAfterTrip,
@@ -19,7 +21,6 @@ const SKIER_Y = 400;
 const SKIER_SPEED = 300;
 const DOWNHILL_SPEED = 245;
 const SLOWDOWN_DURATION = 850;
-type ObstacleKind = 'tree' | 'rock' | 'mound';
 
 // On-screen width of the straight skier sprite; all poses share this scale.
 const SKIER_SPRITE_WIDTH = 44;
@@ -360,7 +361,7 @@ export class RunScene extends Phaser.Scene {
     const lanes = pickRowLanes(Math.random);
 
     for (const lane of lanes) {
-      const kind = Phaser.Math.RND.weightedPick<ObstacleKind>(['tree', 'tree', 'rock', 'rock', 'mound']);
+      const kind = pickObstacleKind(Math.random);
       const display = this.createObstacleDisplay(kind, this.laneToX(lane, y), y);
       const radius = kind === 'tree' ? 22 : kind === 'rock' ? 20 : 30;
       const baseScale = OBSTACLE_SPRITES[kind].width / display.width;

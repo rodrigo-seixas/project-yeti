@@ -10,6 +10,7 @@ import {
   YETI_MOUND_BONUS_SPEED,
   YETI_TRIP_PUSHBACK,
   canYetiTrip,
+  pickObstacleKind,
   yetiYAfterTrip,
 } from './rules';
 
@@ -90,5 +91,23 @@ describe('Yeti trips', () => {
   it('is pushed back but never past its starting position', () => {
     expect(yetiYAfterTrip(470, 586)).toBe(470 + YETI_TRIP_PUSHBACK);
     expect(yetiYAfterTrip(560, 586)).toBe(586);
+  });
+});
+
+describe('pickObstacleKind', () => {
+  it('maps the whole random range uniformly onto the pool', () => {
+    expect(pickObstacleKind(() => 0)).toBe('tree');
+    expect(pickObstacleKind(() => 0.39)).toBe('tree');
+    expect(pickObstacleKind(() => 0.41)).toBe('rock');
+    expect(pickObstacleKind(() => 0.79)).toBe('rock');
+    expect(pickObstacleKind(() => 0.81)).toBe('mound');
+    expect(pickObstacleKind(() => 0.999999)).toBe('mound');
+  });
+
+  it('gives trees and rocks 40% each and mounds 20%', () => {
+    const counts = { tree: 0, rock: 0, mound: 0 };
+    const steps = 10_000;
+    for (let index = 0; index < steps; index += 1) counts[pickObstacleKind(() => index / steps)] += 1;
+    expect(counts).toEqual({ tree: 4_000, rock: 4_000, mound: 2_000 });
   });
 });
