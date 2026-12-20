@@ -9,6 +9,9 @@ export function createProceduralModel(name) {
   if (name === 'rock') return createRock();
   if (name === 'mound') return createMound();
   if (name === 'ramp') return createRamp();
+  if (name === 'lift-tower') return createLiftTower();
+  if (name === 'lift-chair') return createLiftChair();
+  if (name === 'lodge') return createLodge();
   if (name.startsWith('skier')) return createSkier(name.split('-')[1] ?? 'straight');
   if (name.startsWith('yeti')) return createYeti(name.split('-')[1] ?? 'run1');
   throw new Error(`Unknown procedural model: ${name}`);
@@ -153,6 +156,127 @@ function createRamp() {
   shadow.position.y = 0.005;
   ramp.add(shadow);
   return ramp;
+}
+
+// Scenery outside the slope (#33): chairlift tower, chair with two riders, and a log lodge.
+function createLiftTower() {
+  const tower = new THREE.Group();
+  const steel = flat(0x6d7f8c);
+  const dark = flat(0x3e4b55);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 2.8, 6), steel);
+  pole.position.y = 1.4;
+  tower.add(pole);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.12), steel);
+  arm.position.y = 2.75;
+  tower.add(arm);
+  for (const side of [-1, 1]) {
+    const wheels = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.16), dark);
+    wheels.position.set(side * 0.68, 2.66, 0);
+    tower.add(wheels);
+  }
+  const snowCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.14), flat(0xf4f9fc));
+  snowCap.position.y = 2.83;
+  tower.add(snowCap);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.16, 8), flat(0x9aa8b2));
+  base.position.y = 0.08;
+  tower.add(base);
+  return tower;
+}
+
+function createLiftChair() {
+  const chair = new THREE.Group();
+  const steel = flat(0x5a6873);
+  const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.05), steel);
+  hanger.position.y = 1.15;
+  chair.add(hanger);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.32), flat(0x2f5d7c));
+  seat.position.y = 0.68;
+  chair.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.05), flat(0x2f5d7c));
+  back.position.set(0, 0.8, 0.17);
+  chair.add(back);
+  // Two seated riders, seen from behind as the chair climbs away from the camera.
+  [[-0.22, 0x3c9a8f], [0.22, 0xf2b134]].forEach(([x, color]) => {
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.22), flat(color));
+    torso.position.set(x, 0.92, 0.04);
+    chair.add(torso);
+    const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 0), flat(0xf1f4f6));
+    head.position.set(x, 1.16, 0.04);
+    chair.add(head);
+    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.32), flat(0x23394a));
+    legs.position.set(x, 0.7, -0.2);
+    chair.add(legs);
+    const skis = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.75), flat(0xe06c4f));
+    skis.position.set(x, 0.42, -0.32);
+    skis.rotation.x = 0.35;
+    chair.add(skis);
+  });
+  return chair;
+}
+
+function createLodge() {
+  const lodge = new THREE.Group();
+  const width = 2.2;
+  const depth = 1.5;
+  const wallHeight = 1.05;
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight, depth), flat(0x8a5a36));
+  walls.position.y = wallHeight / 2;
+  lodge.add(walls);
+  // Darker log lines across the walls.
+  for (let row = 1; row < 5; row += 1) {
+    const log = new THREE.Mesh(new THREE.BoxGeometry(width + 0.02, 0.035, depth + 0.02), flat(0x5e3b22));
+    log.position.y = (row / 5) * wallHeight;
+    lodge.add(log);
+  }
+  // Gable roof: two slanted slabs covered in thick snow.
+  const roofAngle = 0.55;
+  const slab = Math.hypot(depth / 2 + 0.25, Math.tan(roofAngle) * (depth / 2 + 0.25));
+  for (const side of [-1, 1]) {
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(width + 0.35, 0.1, slab), flat(0x6b4429));
+    roof.rotation.x = side * roofAngle;
+    roof.position.set(0, wallHeight + Math.sin(roofAngle) * slab / 2 - 0.05, -side * Math.cos(roofAngle) * slab / 2 * 0.98);
+    lodge.add(roof);
+    const snow = new THREE.Mesh(new THREE.BoxGeometry(width + 0.4, 0.14, slab * 0.98), new THREE.MeshStandardMaterial({ color: 0xf6fafd, roughness: 0.8 }));
+    snow.rotation.x = side * roofAngle;
+    snow.position.set(0, wallHeight + Math.sin(roofAngle) * slab / 2 + 0.06, -side * Math.cos(roofAngle) * slab / 2 * 0.98);
+    lodge.add(snow);
+  }
+  // Gable ends close the triangle under the roof.
+  const gable = new THREE.Shape();
+  const gableHalf = depth / 2;
+  gable.moveTo(-gableHalf, 0);
+  gable.lineTo(gableHalf, 0);
+  gable.lineTo(0, Math.tan(roofAngle) * gableHalf);
+  gable.closePath();
+  for (const side of [-1, 1]) {
+    const end = new THREE.Mesh(new THREE.ShapeGeometry(gable), new THREE.MeshStandardMaterial({ color: 0x7a4e2f, flatShading: true, side: THREE.DoubleSide }));
+    end.rotation.y = Math.PI / 2;
+    end.position.set(side * width / 2, wallHeight, 0);
+    lodge.add(end);
+  }
+  // Front door, warm lit windows and a chimney.
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.62, 0.04), flat(0x4a2e1a));
+  door.position.set(0.25, 0.31, depth / 2 + 0.02);
+  lodge.add(door);
+  for (const x of [-0.6, 0.8]) {
+    const window = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.04), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+    window.position.set(x, 0.6, depth / 2 + 0.02);
+    lodge.add(window);
+  }
+  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.6, 0.24), flat(0x7d7d7d));
+  chimney.position.set(-0.6, wallHeight + 0.55, 0.2);
+  lodge.add(chimney);
+  const chimneySnow = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.3), flat(0xf6fafd));
+  chimneySnow.position.set(-0.6, wallHeight + 0.88, 0.2);
+  lodge.add(chimneySnow);
+  // Snow drift around the base.
+  const drift = new THREE.Mesh(new THREE.CircleGeometry(1.7, 24), new THREE.MeshBasicMaterial({ color: 0xdfeaf2 }));
+  drift.rotation.x = -Math.PI / 2;
+  drift.scale.set(1, 0.8, 1);
+  drift.position.y = 0.005;
+  lodge.add(drift);
+  lodge.rotation.y = 0.5;
+  return lodge;
 }
 
 // Original skier seen from behind, skiing away from the camera.
