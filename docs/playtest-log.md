@@ -110,3 +110,23 @@ Build: Yeti trips on trees and rocks (PR 22).
 - New best: **2258 m in 1:50**.
 - Alarm and glow repeated after every trip and got in the way. Changed: they fire once per run, when the Yeti first appears.
 - Puffy mound reads much better, but had too many puffs. Changed: one big puff, two smaller side puffs and a flat base, after the designer's second reference.
+
+## 2026-12-20 — Session 9 (MVP round 2, external players, consolidated)
+
+Build: Yeti trips, panel-free HUD, alarm, puffy mound. Answers consolidated by the designer.
+
+| Question | Consolidated answer |
+|---|---|
+| Runs per player | About 5, then stopped |
+| Why they stopped | "It got repetitive, without many options" |
+| What they felt they could do once the Yeti appeared | "Only keep dodging it using the obstacles" |
+| Unfair deaths | None |
+| Would send the link to a friend (0–10) | 7 |
+
+**Reading:** replay and share intent rose (2–3 → 7). The Yeti now takes longer to catch the skier, and escaping is possible but not for long. The new limit is variety: one trick (lure the Yeti) and nothing else to do. Mobile does not work (keyboard only), out of scope for the MVP.
+
+**Player notes:**
+- P1: "In some turns it seems to slow down." Checked: downhill speed does not change with steering. Only a mound slows the skier (and its steering). Likely perception from the lean pose; not changed.
+- P1: go over something to speed up or score points; jump off an ice ramp to fly and speed up. Matches parked jump ramps (spec 003 phase 2).
+- P2: once the Yeti is close, it's over; only a jump could help (and might be too strong); a boost for players who pay to remove ads (joke).
+- P2: "sometimes the Yeti was coming and no rock showed up, only trees and snow." **Bug confirmed:** Phaser's `RND.weightedPick` is biased toward the start of the list, so trees were 57%, rocks 31% and mounds 12% instead of 40/40/20. Fixed with a uniform pick. Note that trees also trip the Yeti; P2 assumed only rocks did.
