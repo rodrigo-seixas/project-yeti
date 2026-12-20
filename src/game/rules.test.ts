@@ -11,6 +11,18 @@ import {
   YETI_TRIP_PUSHBACK,
   canYetiTrip,
   pickObstacleKind,
+  JUMP_AIR_MS,
+  JUMP_LANDING_GRACE_MS,
+  JUMP_SPEED_MULTIPLIER,
+  MOUND_SPEED_MULTIPLIER,
+  RAMP_MAX_INTERVAL_MS,
+  RAMP_MIN_INTERVAL_MS,
+  RAMP_START_MS,
+  downhillMultiplier,
+  isAirborne,
+  isCollisionImmune,
+  jumpHeight,
+  nextRampAt,
   yetiYAfterTrip,
 } from './rules';
 
@@ -109,5 +121,40 @@ describe('pickObstacleKind', () => {
     const steps = 10_000;
     for (let index = 0; index < steps; index += 1) counts[pickObstacleKind(() => index / steps)] += 1;
     expect(counts).toEqual({ tree: 4_000, rock: 4_000, mound: 2_000 });
+  });
+});
+
+describe('jump ramps', () => {
+  it('starts ramps at 20 s, then every 7–10 s', () => {
+    expect(nextRampAt(null, () => 0.5)).toBe(RAMP_START_MS);
+    expect(nextRampAt(RAMP_START_MS, () => 0)).toBe(RAMP_START_MS + RAMP_MIN_INTERVAL_MS);
+    expect(nextRampAt(RAMP_START_MS, () => 0.999999)).toBeCloseTo(RAMP_START_MS + RAMP_MAX_INTERVAL_MS, 0);
+  });
+
+  it('is airborne only until the jump lands', () => {
+    const landsAt = 30_000 + JUMP_AIR_MS;
+    expect(isAirborne(30_000, landsAt)).toBe(true);
+    expect(isAirborne(landsAt, landsAt)).toBe(false);
+    expect(isAirborne(10_000, 0)).toBe(false);
+  });
+
+  it('keeps collisions off for a short grace after landing', () => {
+    const landsAt = 30_900;
+    expect(isCollisionImmune(landsAt + JUMP_LANDING_GRACE_MS - 1, landsAt)).toBe(true);
+    expect(isCollisionImmune(landsAt + JUMP_LANDING_GRACE_MS, landsAt)).toBe(false);
+  });
+
+  it('boosts downhill speed in the air, even over a mound slowdown', () => {
+    expect(downhillMultiplier(false, false)).toBe(1);
+    expect(downhillMultiplier(true, false)).toBe(MOUND_SPEED_MULTIPLIER);
+    expect(downhillMultiplier(false, true)).toBe(JUMP_SPEED_MULTIPLIER);
+    expect(downhillMultiplier(true, true)).toBe(JUMP_SPEED_MULTIPLIER);
+  });
+
+  it('arcs the skier up and back down', () => {
+    const landsAt = 30_000 + JUMP_AIR_MS;
+    expect(jumpHeight(30_000, landsAt)).toBeCloseTo(0);
+    expect(jumpHeight(30_000 + JUMP_AIR_MS / 2, landsAt)).toBeCloseTo(30);
+    expect(jumpHeight(landsAt, landsAt)).toBe(0);
   });
 });

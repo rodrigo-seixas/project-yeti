@@ -1,79 +1,81 @@
-# Spec 004: Jump ramps
+# Spec 004: Rampas de salto
 
-- **Status:** Draft, awaiting designer review
-- **Issue:** #31 (continues spec 003, phase 2)
-- **Depends on:** spec 003 phase 1 (Yeti trips), playtest session 9
+- **Status:** Aprovada pelo designer (2026-12-20), em implementação
+- **Issue:** #31 (continua a fase 2 da spec 003)
+- **Depende de:** spec 003 fase 1 (Yeti tropeça), sessão de playtest 9
 
-## Problem
+## Problema
 
-Round 2 players stopped after about 5 runs because the game "got repetitive, without many options". Once the Yeti shows up, the only thing to do is dodge and lure it into obstacles. Three testers asked for the same thing without being prompted: go over something to speed up, an ice ramp to fly off, and a way to jump. One also noticed that once the Yeti is close, there is no time to lure it into a rock.
+Na rodada 2, os jogadores pararam depois de cerca de 5 partidas porque o jogo "ficou repetitivo e sem muitas opções". Quando o Yeti aparece, a única coisa a fazer é desviar e atraí-lo para os obstáculos. Sem que ninguém sugerisse, três testadores pediram a mesma coisa: passar por cima de algo para acelerar, uma "tampa de gelo" para sair voando e a possibilidade de pular. Um deles notou que, com o Yeti muito perto, não dá tempo de atraí-lo para uma pedra.
 
-## Goal (outcome)
+## Objetivo (outcome)
 
-Give the player a second, distinct action during the chase, so runs feel less repetitive, **without making escape easy**.
+Dar ao jogador uma segunda ação durante a perseguição, para a corrida ficar menos repetitiva, **sem deixar a fuga fácil**.
 
-Ramps ship **alone, without the angry Yeti (#25)**, so the next playtest measures their effect in isolation (designer decision, 2026-12-20).
+As rampas entram **sozinhas, sem o Yeti bravo (#25)**, para o próximo playtest medir o efeito delas isoladamente (decisão do designer, 2026-12-20).
 
-**Success metrics (next playtest, 3 or more players):**
-- Players mention ramps unprompted as something to do (target: most players).
-- "Repetitive" is no longer the main reason to stop.
-- Runs per player stay at 5 or more. Share intent stays at 7/10 or more.
-- Nobody says it got too easy ("pular é roubado"), and there are still zero unfair deaths.
+**Métricas de sucesso (próximo playtest, 3 ou mais jogadores):**
+- Os jogadores citam as rampas por conta própria como algo a fazer (meta: a maioria).
+- "Repetitivo" deixa de ser o principal motivo para parar.
+- Partidas por jogador continuam em 5 ou mais, e a nota para compartilhar continua em 7/10 ou mais.
+- Ninguém diz que ficou fácil demais ("pular é roubado"), e continua sem mortes injustas.
 
-## Decided constraints
+## Restrições decididas
 
-- Capture stays inevitable. A ramp buys time, never escape.
-- Keyboard only (← →). Hitting a ramp triggers the jump automatically, with no new key.
-- The ramp gain is smaller than a Yeti trip, so luring the Yeti stays the main skill.
+- A captura continua inevitável: a rampa dá tempo, nunca uma fuga.
+- Só teclado (← →). Passar pela rampa dispara o salto automaticamente, sem tecla nova.
+- O ganho da rampa é menor que o de um tropeço do Yeti, para que atrair o Yeti continue sendo a habilidade principal.
+- **As rampas só aparecem a partir dos 20 s de corrida** (decisão do designer, 2026-12-20).
 
-## User stories
+## Histórias de usuário
 
-1. As a player, I see ice ramps on the slope that clearly differ from obstacles and mounds, so I know I can ski over them.
-2. As a player, when I ski over a ramp I jump, fly over everything for a moment and gain some ground on the Yeti.
-3. As a player, I clearly see and hear the jump and the landing, so it feels good and I want to find the next ramp.
-4. As a player, I still have to choose: going for a ramp may cost me a good line for luring the Yeti.
+1. Como jogador, vejo rampas de gelo na pista, claramente diferentes dos obstáculos e dos montes, e sei que posso passar por cima delas.
+2. Como jogador, quando passo por uma rampa, salto, voo por cima de tudo por um instante e ganho um pouco de distância do Yeti.
+3. Como jogador, vejo e ouço claramente o salto e a aterrissagem, então a sensação é boa e quero achar a próxima rampa.
+4. Como jogador, ainda preciso escolher: ir atrás de uma rampa pode me custar uma boa linha para atrair o Yeti.
 
-## Proposal (values to tune in the designer's own play)
+## Regras (valores aprovados como ponto de partida, ajustáveis jogando)
 
-| Rule | Proposal |
+| Regra | Valor |
 |---|---|
-| Frequency | One ramp every 7–10 s, from the start of the run |
-| Placement | Its own row lane, at least `MIN_LANE_GAP` from the obstacles in that row, so it is never blocked |
-| Trigger | The skier passes over the ramp (same hit test as obstacles) |
-| Air time | 900 ms. The skier is immune to trees, rocks and mounds while airborne |
-| Landing | 150 ms grace after landing, so landing on an obstacle's edge is not an instant crash |
-| Boost | While airborne, downhill speed × 1.4 (more distance) |
-| Yeti | Pushed back 30 px on take-off (half a trip's 60 px) and does not approach while the skier is airborne |
-| Yeti and ramps | The Yeti runs over ramps with no effect |
-| Steering | Works normally in the air |
+| Início | A partir dos 20 s de corrida |
+| Frequência | Uma rampa a cada 7–10 s |
+| Posição | Uma faixa própria na fileira, a pelo menos `MIN_LANE_GAP` dos obstáculos, para nunca ficar bloqueada |
+| Gatilho | O esquiador passa por cima da rampa (mesmo teste de colisão dos obstáculos) |
+| Tempo no ar | 900 ms. No ar, o esquiador fica imune a árvores, pedras e montes |
+| Aterrissagem | 150 ms de tolerância depois de aterrissar, para que pousar na borda de um obstáculo não seja batida instantânea |
+| Boost | No ar, a velocidade de descida é × 1,4 (mais distância) |
+| Yeti | Recua 30 px na decolagem (metade dos 60 px de um tropeço) e não se aproxima enquanto o esquiador está no ar |
+| Yeti e rampas | O Yeti passa por cima das rampas sem efeito |
+| Direção | Funciona normalmente no ar |
 
-## Acceptance criteria
+## Critérios de aceitação
 
-1. Ramps spawn at the frequency above, never overlap obstacles in their row, and use depth scale and sorting like other objects.
-2. Passing over a ramp starts a jump. During the jump the skier ignores collisions, goes faster downhill and the Yeti does not gain.
-3. On take-off the Yeti is pushed back 30 px, never past its starting position.
-4. Feedback: a new ramp sprite (pale ice-blue wedge, clearly different from the white puffy mound), a jump look (skier lifted with a shadow on the snow), "SALTO!" in the HUD message area, and a take-off whoosh plus a landing thud.
-5. Rules (air time, grace, boost, pushback) live in `src/game/rules.ts` with unit tests.
-6. No regressions: the obstacle mix stays 40/40/20, trips, pause, restart, best score and alarm keep working, `npm test` passes, and performance stays at about 60 fps.
+1. As rampas surgem a partir dos 20 s, na frequência acima, nunca se sobrepõem aos obstáculos da fileira e usam escala e ordenação de profundidade como os outros objetos.
+2. Passar por uma rampa inicia um salto. Durante o salto, o esquiador ignora colisões, desce mais rápido e o Yeti não ganha terreno.
+3. Na decolagem, o Yeti recua 30 px, nunca além da posição inicial.
+4. Feedback: sprite novo de rampa (cunha de gelo azul-clara, bem diferente do monte de neve branco e fofo), visual de salto (esquiador erguido, com sombra na neve), "SALTO!" na área de mensagens do HUD, e um som de decolagem e outro de aterrissagem.
+5. As regras (início, tempo no ar, tolerância, boost, recuo) ficam em `src/game/rules.ts`, com testes unitários.
+6. Sem regressões: a mistura de obstáculos continua 40/40/20, e tropeços, pausa, reinício, recorde e alarme continuam funcionando. `npm test` passa e a performance segue em cerca de 60 fps.
 
-## Non-goals
+## Fora do escopo
 
-- Angry Yeti (#25): next, after this playtest.
-- Score bonuses, coins or tricks in the air.
-- New controls or a jump key.
-- Mobile (#30), skier redesign (#15), sound redesign (#16).
+- Yeti bravo (#25): vem depois deste playtest.
+- Bônus de pontos, moedas ou manobras no ar.
+- Controles novos ou tecla de pulo.
+- Celular (#30), novo visual do esquiador (#15) e novos sons (#16).
 
-## Open questions
+## Perguntas em aberto
 
-1. Should ramps start from second 0 or only once the Yeti appears (12 s)? Proposal: from 0, so players learn them before the pressure starts.
-2. Is 30 px of pushback too much with ramps every 7–10 s? To tune in play. If it gets "roubado", lower the pushback first, then the frequency.
+1. ~~As rampas começam no segundo 0 ou só com o Yeti?~~ **Decidido:** a partir dos 20 s.
+2. 30 px de recuo é demais com rampas a cada 7–10 s? Ajustar jogando. Se ficar "roubado", reduzir primeiro o recuo e depois a frequência.
 
 ## Tasks
 
-1. Rules and tests: ramp timing, air time, grace, boost multiplier and Yeti pushback in `rules.ts`.
-2. Ramp model in `procedural-models.js`, rendered to `public/sprites/ramp.png`.
-3. Ramp spawn in `RunScene`: its own timer and lane, avoiding the row's obstacles.
-4. Jump state in `RunScene`: trigger, immunity, boost, Yeti pause and pushback, landing grace.
-5. Feedback: jump visual (lift and shadow), "SALTO!" message, whoosh and thud in `sfx.ts`.
-6. Tune with a bot run and the designer's play, record the values in `game-mechanics.md`, then publish.
-7. Playtest with 3 or more players using the round 2 questions. Record session 10.
+1. Regras e testes: início, tempo no ar, tolerância, multiplicador de boost e recuo do Yeti em `rules.ts`.
+2. Modelo da rampa em `procedural-models.js`, renderizado em `public/sprites/ramp.png`.
+3. Rampas no `RunScene`: timer e faixa próprios, desviando dos obstáculos da fileira.
+4. Estado de salto no `RunScene`: gatilho, imunidade, boost, pausa e recuo do Yeti, tolerância na aterrissagem.
+5. Feedback: visual do salto (esquiador erguido e sombra), mensagem "SALTO!", sons de decolagem e aterrissagem em `sfx.ts`.
+6. Ajustar com um bot e com o jogo do designer, registrar os valores em `game-mechanics.md` e publicar.
+7. Playtest com 3 ou mais jogadores usando as perguntas da rodada 2. Registrar a sessão 10.

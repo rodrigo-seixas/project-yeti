@@ -121,3 +121,30 @@ export function playYetiAlarm(context: Context): void {
     siren.stop(start + 0.24);
   }
 }
+
+/** Jump take-off: a rising whoosh of air. */
+export function playJumpTakeoff(context: Context): void {
+  const now = context.currentTime;
+  const noise = context.createBufferSource();
+  noise.buffer = noiseBuffer(context, 0.5);
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 1.2;
+  filter.frequency.setValueAtTime(500, now);
+  filter.frequency.exponentialRampToValueAtTime(2600, now + 0.4);
+  noise.connect(filter).connect(envelope(context, now, 0.05, 0.45, 0.4));
+  noise.start(now);
+}
+
+/** Jump landing: a soft crunch of snow. */
+export function playJumpLand(context: Context): void {
+  const now = context.currentTime;
+  const noise = context.createBufferSource();
+  noise.buffer = noiseBuffer(context, 0.3);
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(900, now);
+  filter.frequency.exponentialRampToValueAtTime(200, now + 0.2);
+  noise.connect(filter).connect(envelope(context, now, 0.005, 0.5, 0.22));
+  noise.start(now);
+}

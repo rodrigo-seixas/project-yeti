@@ -84,3 +84,46 @@ export function pickObstacleKind(random: () => number): ObstacleKind {
   const index = Math.min(Math.floor(random() * OBSTACLE_KIND_POOL.length), OBSTACLE_KIND_POOL.length - 1);
   return OBSTACLE_KIND_POOL[index];
 }
+
+// Jump ramps (spec 004).
+export const RAMP_START_MS = 20_000;
+export const RAMP_MIN_INTERVAL_MS = 7_000;
+export const RAMP_MAX_INTERVAL_MS = 10_000;
+export const JUMP_AIR_MS = 900;
+// After landing, collisions stay off a moment so touching down on an obstacle's edge is fair.
+export const JUMP_LANDING_GRACE_MS = 150;
+export const JUMP_SPEED_MULTIPLIER = 1.4;
+// Half of a trip's pushback, so luring the Yeti stays the main skill.
+export const YETI_JUMP_PUSHBACK = 30;
+// Downhill and steering multiplier while a snow mound slows the skier.
+export const MOUND_SPEED_MULTIPLIER = 0.48;
+
+/** Run time (ms) of the next ramp: never before RAMP_START_MS, then every 7–10 s. */
+export function nextRampAt(previousMs: number | null, random: () => number): number {
+  if (previousMs === null) return RAMP_START_MS;
+  return previousMs + RAMP_MIN_INTERVAL_MS + random() * (RAMP_MAX_INTERVAL_MS - RAMP_MIN_INTERVAL_MS);
+}
+
+/** Whether the skier is in the air. `jumpEndsAtMs` is when the current (or last) jump lands. */
+export function isAirborne(runElapsedMs: number, jumpEndsAtMs: number): boolean {
+  return runElapsedMs < jumpEndsAtMs;
+}
+
+/** Collisions are off while airborne and for a short grace after landing. */
+export function isCollisionImmune(runElapsedMs: number, jumpEndsAtMs: number): boolean {
+  return runElapsedMs < jumpEndsAtMs + JUMP_LANDING_GRACE_MS;
+}
+
+/** Downhill speed multiplier: a jump's boost beats a mound's slowdown. */
+export function downhillMultiplier(isSkierSlowed: boolean, isSkierAirborne: boolean): number {
+  if (isSkierAirborne) return JUMP_SPEED_MULTIPLIER;
+  return isSkierSlowed ? MOUND_SPEED_MULTIPLIER : 1;
+}
+
+/** Height (px) of the skier above the snow during a jump: a smooth arc that peaks mid-air. */
+export function jumpHeight(runElapsedMs: number, jumpEndsAtMs: number, peakPx = 30): number {
+  const remaining = jumpEndsAtMs - runElapsedMs;
+  if (remaining <= 0 || remaining > JUMP_AIR_MS) return 0;
+  const progress = 1 - remaining / JUMP_AIR_MS;
+  return Math.sin(progress * Math.PI) * peakPx;
+}
