@@ -143,3 +143,5 @@ Build: jump ramps (spec 004, revised in #39 and #41), new start screen, pause me
 **Reading:** both players found and used the ramps without being told, which meets the spec 004 goal. Nobody said the ramps made the game too easy. The record now separates players (1264 vs. 2096 m, a 66% spread, above spec 003's 30% target). Runs per player held at 5 and went up to 7. P2's comment reads as a wish to keep going, not as a complaint.
 
 **Not collected this round:** why they stopped, unfair deaths, and the 0–10 replay score.
+
+**Decision (designer, 2026-12-21):** close v1.0 with the ramps as they are. The angry Yeti (#25) moves to v1.1.

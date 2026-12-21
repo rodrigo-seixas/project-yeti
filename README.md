@@ -47,7 +47,7 @@ Também é um projeto de aprendizado. Nunca tinha feito um jogo e quis aplicar a
 
 ## Onde estamos
 
-**Fase atual:** MVP publicado e em playtest com outras pessoas, já com a primeira mecânica nova (rampas de salto).
+**Fase atual:** v1.0 fechada (21/12/2026). O MVP e as rampas de salto foram validados em playtest com outras pessoas.
 
 | Etapa | Status |
 |---|---|
@@ -56,16 +56,16 @@ Também é um projeto de aprendizado. Nunca tinha feito um jogo e quis aplicar a
 | 5. MVP: telas de início e fim, recorde salvo, pausa e testes | Concluído |
 | 6. Publicação no navegador (GitHub Pages) | Concluído |
 | Corridas mais longas: Yeti tropeça nos obstáculos (spec 003) | Concluído |
-| Rampas de salto (spec 004) | Concluído, em playtest |
+| Rampas de salto (spec 004) | Concluído e validado em playtest |
 | Visual: tela inicial nova, esquiador, monte de neve e cenário lateral | Concluído |
-| Yeti mais bravo com o tempo | Próximo passo |
+| Yeti mais bravo com o tempo | v1.1 |
 | Ranking com nome do jogador (spec 005) e celular | Depois do MVP |
 
 O que já aprendemos nos playtests:
 
 - Nenhuma morte pareceu injusta, e a distribuição de obstáculos está boa.
 - No início, toda corrida terminava perto de 26 segundos, e os jogadores diziam que "não dava para ir além". Com os tropeços do Yeti, o recorde passou de 2.000 m e quase 2 minutos, e a vontade de jogar de novo subiu de 2–3 para 7 (de 10).
-- Depois disso, os jogadores pediram algo mais para fazer além de desviar. Daí vieram as rampas de salto.
+- Depois disso, os jogadores pediram algo mais para fazer além de desviar. Daí vieram as rampas de salto. Na rodada das rampas, os dois jogadores usaram as rampas sem ninguém explicar, e os recordes ficaram bem separados (1.264 m e 2.096 m).
 - O monte de neve era confundido com uma pedra e ganhou um visual mais fofo e claro.
 
 O registro completo está no [diário de playtests](docs/playtest-log.md), e as próximas melhorias estão nas [issues do projeto](https://github.com/rodrigo-seixas/project-yeti/issues).
