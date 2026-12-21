@@ -1,56 +1,56 @@
-# Spec 002 — MVP completion: menus, best score, pause and tests
+# Spec 002: Conclusão do MVP, com menus, recorde, pausa e testes
 
-- **Status:** Implemented (tasks 1–7); playtest pending
-- **Roadmap step:** 5 of 6 (MVP completion)
-- **Depends on:** spec 001 (vertical slice), closed 2026-12-16
+- **Status:** Implementada (tasks 1–7); playtest pendente
+- **Etapa do roadmap:** 5 de 6 (conclusão do MVP)
+- **Depende de:** spec 001 (fatia vertical), fechada em 2026-12-16
 
-## Problem
+## Problema
 
-The core loop and the look are validated, but the game is still a prototype: it starts instantly with no context, a run ends with a line of text, nothing is remembered between visits, and nothing is tested automatically. We also do not know whether players want to beat their own record, which decides how urgent the parked "make runs last longer" mechanics are.
+O core loop e o visual estão validados, mas o jogo ainda é um protótipo. Ele começa na hora, sem contexto; a corrida termina com uma linha de texto; nada fica guardado entre uma visita e outra; e nada é testado automaticamente. Também não sabemos se os jogadores querem bater o próprio recorde, e isso define a urgência das mecânicas estacionadas de "fazer as corridas durarem mais".
 
-## Goal (outcome)
+## Objetivo (outcome)
 
-A complete, shareable MVP that meets the GDD acceptance criteria (§17), and a first signal on replay motivation: **do players restart to beat their best distance?**
+Um MVP completo e compartilhável, que cumpra os critérios de aceitação do GDD (§17), e um primeiro sinal sobre a motivação para jogar de novo: **os jogadores reiniciam para bater a melhor distância?**
 
-## Non-goals
+## Fora do escopo
 
-- New mechanics (Yeti vs. obstacles, jump ramps): parked until this spec's playtest.
-- Online leaderboard, accounts, touch controls, music, settings menu.
-- Art polish of skier, mound and sounds (logged for later).
+- Mecânicas novas (Yeti contra obstáculos, rampas de salto): estacionadas até o playtest desta spec.
+- Ranking online, contas, controles por toque, música, menu de configurações.
+- Polimento de arte do esquiador, do monte e dos sons (registrado para depois).
 
-## User stories
+## Histórias de usuário
 
-1. As a new player, I see a start screen with the game's name, how to play and how to start, so I am not thrown straight into a run.
-2. As a player, when a run ends I see why it ended, my distance and time, and my best distance, so I know how I did.
-3. As a returning player, my best distance is still there after I reload the page, so I have a record to beat.
-4. As a player, I can restart quickly from the end screen with one key.
-5. As a player, the game pauses if I switch tabs or press Esc/P, so I don't lose a run to an interruption.
-6. As the maker, core rules are covered by automated tests, so changes don't silently break the game.
+1. Como jogador novo, vejo uma tela inicial com o nome do jogo, como jogar e como começar, para não ser jogado direto numa corrida.
+2. Como jogador, quando a corrida termina vejo por que ela terminou, minha distância, meu tempo e minha melhor distância, para saber como fui.
+3. Como jogador que volta, minha melhor distância continua lá depois de recarregar a página, para eu ter um recorde a bater.
+4. Como jogador, consigo reiniciar rápido na tela de fim com uma tecla.
+5. Como jogador, o jogo pausa se eu trocar de aba ou apertar Esc/P, para eu não perder uma corrida por causa de uma interrupção.
+6. Como criador, as regras principais são cobertas por testes automatizados, para que mudanças não quebrem o jogo sem ninguém perceber.
 
-## Acceptance criteria
+## Critérios de aceitação
 
-1. Start screen: title, one-line pitch, controls (← → ski, Space start/restart, Esc/P pause), "press Space to start". The run starts only after Space.
-2. End screen: cause (crash or caught by the Yeti), distance (m), time, best distance, "NEW RECORD" when beaten, "Space to play again".
-3. Best distance persists in `localStorage` across reloads; the game still works if storage is unavailable (no crash, best shown only for the session).
-4. Restart starts a clean run with no state from the previous one (GDD criterion 9).
-5. Pause on Esc/P and automatically when the tab loses focus; resume with the same key or Space; timer and Yeti stop while paused.
-6. HUD shows the best distance during the run.
-7. Unit tests (Vitest) cover: time formatting, distance conversion, spawn fairness (lane gap), Yeti pacing, best-score storage (including unavailable storage). `npm test` passes.
-8. No console errors in a representative session; performance target still met.
-9. Playtest with 3–5 people: record best run, whether they restarted to beat their record without being asked, and how many runs they played.
+1. Tela inicial: título, pitch de uma linha, controles (← → esquiar, Espaço começar/reiniciar, Esc/P pausar) e "aperte Espaço para começar". A corrida só começa depois do Espaço.
+2. Tela de fim: causa (batida ou captura pelo Yeti), distância (m), tempo, melhor distância, "NOVO RECORDE" quando ele for batido e "Espaço para jogar de novo".
+3. A melhor distância fica salva no `localStorage` entre recarregamentos. O jogo continua funcionando se o armazenamento não estiver disponível (sem travar, com o recorde valendo só para a sessão).
+4. Reiniciar começa uma corrida limpa, sem nenhum estado da anterior (critério 9 do GDD).
+5. Pausa com Esc/P e automaticamente quando a aba perde o foco; retoma com a mesma tecla ou com Espaço; o tempo e o Yeti param durante a pausa.
+6. O HUD mostra a melhor distância durante a corrida.
+7. Testes unitários (Vitest) cobrem: formatação do tempo, conversão de distância, justiça no spawn (espaço entre faixas), ritmo do Yeti e armazenamento do recorde (inclusive com armazenamento indisponível). `npm test` passa.
+8. Sem erros no console numa sessão representativa; a meta de performance continua cumprida.
+9. Playtest com 3–5 pessoas: registrar a melhor corrida, se reiniciaram para bater o recorde sem que ninguém pedisse e quantas corridas jogaram.
 
-## Open questions
+## Perguntas em aberto
 
-- Q1: Should the start screen show the best distance too? **Resolved:** yes, if there is one (Rodrigo approved the spec 2026-12-16).
-- Q2: Keep "PROJECT YETI" as a working title on the start screen? **Resolved:** yes.
+- P1: A tela inicial também mostra a melhor distância? **Resolvida:** sim, se houver uma (o Rodrigo aprovou a spec em 2026-12-16).
+- P2: Manter "PROJECT YETI" como título provisório na tela inicial? **Resolvida:** sim.
 
-## Tasks (small, reviewable)
+## Tasks (pequenas e revisáveis)
 
-1. ~~Extract pure rules (time format, distance, spawn lanes, Yeti speed) into `src/game/rules.ts`; add Vitest and tests.~~ Done.
-2. ~~Best-score storage module with safe fallback, plus tests.~~ Done.
-3. ~~Start screen scene.~~ Done.
-4. ~~End screen (cause, distance, time, best, new record) and restart.~~ Done.
-5. ~~Pause (Esc/P, focus loss) and resume.~~ Done.
-6. ~~Best distance in the HUD.~~ Done.
-7. ~~Check console errors and performance again.~~ Done.
-8. Playtest and record results.
+1. ~~Extrair as regras puras (formato do tempo, distância, faixas de spawn, velocidade do Yeti) para `src/game/rules.ts`; adicionar o Vitest e os testes.~~ Feito.
+2. ~~Módulo de armazenamento do recorde com fallback seguro, mais testes.~~ Feito.
+3. ~~Cena da tela inicial.~~ Feito.
+4. ~~Tela de fim (causa, distância, tempo, recorde, novo recorde) e reinício.~~ Feito.
+5. ~~Pausa (Esc/P, perda de foco) e retomada.~~ Feito.
+6. ~~Melhor distância no HUD.~~ Feito.
+7. ~~Checar de novo os erros no console e a performance.~~ Feito.
+8. Playtest e registro dos resultados.
