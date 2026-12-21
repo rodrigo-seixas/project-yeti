@@ -85,7 +85,7 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 
 1. Ready/start.
 2. Active run.
-3. Pause (optional for MVP).
+3. Pause: continue, or leave to the start screen (#38).
 4. Collision feedback (when relevant).
 5. Yeti capture.
 6. Results.
@@ -116,3 +116,9 @@ Decorative only, with no collision:
 - **Powder:** small lumps of fluffy snow scroll on both sides, under the trees, so the off-slope snow reads as softer than the groomed run.
 - **Chairlift (right):** two cables follow the slope's perspective, towers scroll down with the scenery, and chairs with two riders climb the cable.
 - **Lodge (left):** a log cabin with a snowy roof and lit windows appears every 20 s (the first at 2 s), with the trees around it cleared.
+
+## Pause menu (#38)
+
+- Esc or P pauses (also automatic when the tab or window loses focus). The menu has **Continuar** (selected by default) and **Sair para o início**. ↑/↓ choose, Enter or Space confirm, and the mouse works too. Esc or P again always continues.
+- **Sair para o início** asks "Sair da corrida? Esta distância não conta para o recorde." with **Sim, sair** and **Não**. **Não** is selected by default so an extra Enter never ends the run. Não or Esc go back to the menu.
+- An abandoned run does not count for the record. The rules live in `src/game/pauseMenu.ts`, with tests.
