@@ -301,42 +301,80 @@ function createLodge() {
 
 // Original skier seen from behind, skiing away from the camera.
 // Poses: straight, left, right (leaning into the turn) and crashed.
+// Skier, option B from #15 ("atleta de corrida"): a racer in a sleek blue suit with yellow
+// side stripes, a shiny red helmet with a mirrored visor, a race bib on the back and a deep
+// aerodynamic tuck. Skis are orange so they stay visible on the snow.
+// Poses: straight, left, right (leaning into the turn) and crashed (fallen in the snow).
 function createSkier(pose) {
   const body = new THREE.Group();
-  const jacket = flat(0xe06c4f);
-  const pants = flat(0x23394a);
+  const suit = flat(0x2f7fd8);
+  const stripe = flat(0xf2e64a);
   const dark = flat(0x1b2731);
+  const box = (w, h, d, material) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
 
   for (const side of [-1, 1]) {
-    const ski = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 1.3), flat(0xf2b134));
+    const ski = box(0.1, 0.04, 1.3, flat(0xf28c28));
     ski.position.set(side * 0.16, 0.02, -0.15);
     body.add(ski);
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.16), pants);
-    leg.position.set(side * 0.16, 0.3, 0);
-    leg.rotation.x = -0.25;
+    const tip = box(0.1, 0.04, 0.18, flat(0xf28c28));
+    tip.position.set(side * 0.16, 0.06, -0.86);
+    tip.rotation.x = 0.5;
+    body.add(tip);
+    const leg = box(0.15, 0.48, 0.17, suit);
+    leg.position.set(side * 0.16, 0.28, 0);
+    leg.rotation.x = -0.35;
     body.add(leg);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 4), dark);
-    pole.position.set(side * 0.38, 0.45, -0.05);
-    pole.rotation.x = 0.35;
+    const boot = box(0.17, 0.14, 0.24, dark);
+    boot.position.set(side * 0.16, 0.1, -0.02);
+    body.add(boot);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 4), flat(0xc8ced6));
+    pole.position.set(side * 0.4, 0.42, 0.05);
+    pole.rotation.x = 0.9; // tucked poles point back
     pole.rotation.z = side * -0.15;
     body.add(pole);
   }
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.3), jacket);
-  torso.position.set(0, 0.78, 0.04);
-  torso.rotation.x = -0.35;
+  // Deep tuck: the torso leans well forward.
+  const torso = box(0.48, 0.5, 0.32, suit);
+  torso.position.set(0, 0.7, 0.04);
+  torso.rotation.x = -0.7;
   body.add(torso);
+  const band = box(0.5, 0.08, 0.34, stripe);
+  band.position.set(0, 0.54, 0.12);
+  band.rotation.x = -0.7;
+  body.add(band);
+  const bib = box(0.3, 0.26, 0.02, flat(0xf4f9fc));
+  bib.position.set(0, 0.68, 0.24);
+  bib.rotation.x = -0.7;
+  body.add(bib);
+  const number = box(0.12, 0.12, 0.02, dark);
+  number.position.set(0, 0.69, 0.255);
+  number.rotation.x = -0.7;
+  body.add(number);
   for (const side of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), jacket);
-    arm.position.set(side * 0.3, 0.72, -0.05);
-    arm.rotation.x = 0.5;
+    const arm = box(0.12, 0.4, 0.13, suit);
+    arm.position.set(side * 0.31, 0.64, -0.1);
+    arm.rotation.x = 0.9;
     body.add(arm);
+    const glove = box(0.13, 0.1, 0.13, dark);
+    glove.position.set(side * 0.3, 0.52, -0.28);
+    body.add(glove);
   }
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), flat(0xf1f4f6));
-  head.position.set(0, 1.12, -0.02);
-  body.add(head);
-  const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.07, 0.05), dark);
-  goggles.position.set(0, 1.12, -0.18);
-  body.add(goggles);
+  const helmet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xe8303f, roughness: 0.25, metalness: 0.2 }),
+  );
+  helmet.position.set(0, 0.96, -0.08);
+  helmet.scale.set(1, 0.95, 1.15);
+  body.add(helmet);
+  const visor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.1, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x8fe3ff, roughness: 0.05, metalness: 0.6 }),
+  );
+  visor.position.set(0, 0.95, -0.27);
+  body.add(visor);
+  const fin = box(0.04, 0.08, 0.2, flat(0xf4f9fc));
+  fin.position.set(0, 1.15, -0.02);
+  body.add(fin);
 
   const skier = new THREE.Group();
   skier.add(body);
