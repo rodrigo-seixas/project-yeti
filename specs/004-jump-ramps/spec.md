@@ -89,3 +89,7 @@ Ajustes pedidos pelo designer depois de jogar a primeira versão:
 
 Efeito esperado: com 1,3 s no ar, o Yeti fica parado por mais tempo e o esquiador anda ×1,4 por mais tempo. Cada rampa vale cerca de 45% a mais de vantagem. Observar no playtest se ficou fácil demais. Se ficar, reduzir primeiro o recuo do Yeti (30 px).
 
+
+## Revisão 2 (2026-12-21, #41)
+- **Bug corrigido:** uma fileira de obstáculos podia nascer em cima de uma rampa recém-criada. Agora as fileiras evitam a faixa das rampas que ainda estão no alto da pista.
+- **Rampa:** um pouco mais azul e 10% maior (88 px de largura, acionamento de 35 px).

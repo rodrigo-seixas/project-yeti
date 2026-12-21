@@ -114,7 +114,7 @@ function createMound() {
 }
 
 function createRamp() {
-  // A packed-snow jump ramp (spec 004, revised in #39): a white wedge facing the camera almost
+  // A packed-snow jump ramp with an icy blue tint (spec 004, revised in #39 and #41): a white wedge facing the camera almost
   // straight on, with soft snow drifts along its sides, so it reads as snow.
   const ramp = new THREE.Group();
   const halfWidth = 0.7;
@@ -134,9 +134,9 @@ function createRamp() {
     geometry.computeVertexNormals();
     return new THREE.Mesh(geometry, material);
   };
-  const top = new THREE.MeshStandardMaterial({ color: 0xeaf3fa, roughness: 0.85, side: THREE.DoubleSide });
-  const sides = new THREE.MeshStandardMaterial({ color: 0xa9c6db, roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
-  const snow = new THREE.MeshStandardMaterial({ color: 0xeef5fa, roughness: 1, flatShading: true });
+  const top = new THREE.MeshStandardMaterial({ color: 0xd3eafa, roughness: 0.6, side: THREE.DoubleSide });
+  const sides = new THREE.MeshStandardMaterial({ color: 0x7fb3d8, roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
+  const snow = new THREE.MeshStandardMaterial({ color: 0xe6f2fb, roughness: 1, flatShading: true });
   const wedge = new THREE.Group();
   wedge.add(mesh(triangles(a, b, f, a, f, e), top));
   wedge.add(mesh(triangles(a, e, c, b, d, f, c, e, f, c, f, d), sides));
@@ -165,12 +165,12 @@ function createRamp() {
   }
   // Faint groomed lines run up the riding surface and show the jump's direction.
   for (const x of [-0.3, 0.3]) {
-    const groove = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 1.7), new THREE.MeshBasicMaterial({ color: 0x9dbdd4 }));
+    const groove = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 1.7), new THREE.MeshBasicMaterial({ color: 0x6aa2cc }));
     groove.rotation.x = slope;
     groove.position.set(x, height / 2 + 0.01, 0);
     wedge.add(groove);
   }
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xb3cde0 }));
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xa9cbe3 }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.scale.set(0.9, 1, 1);
   shadow.position.y = 0.005;
