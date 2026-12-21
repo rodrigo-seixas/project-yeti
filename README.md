@@ -2,11 +2,11 @@
 
 **A montanha é sua. Até ela começar a te perseguir.**
 
-Project Yeti é um jogo arcade de esqui para o navegador, com visual 2.5D em low-poly. Você desce uma montanha sem fim, desvia de árvores e pedras e tenta ir o mais longe possível antes que o Yeti te alcance.
+Project Yeti é um jogo arcade de esqui para o navegador, com visual 2.5D em low-poly. Você desce uma montanha sem fim, desvia de árvores e pedras, salta em rampas de neve e tenta ir o mais longe possível antes que o Yeti te alcance.
 
 **[▶ Jogar agora no navegador](https://rodrigo-seixas.github.io/project-yeti/)** (computador com teclado)
 
-![Uma corrida no Project Yeti: o esquiador desvia de obstáculos até o Yeti alcançá-lo](docs/media/perseguicao.gif)
+![Uma corrida no Project Yeti: o esquiador salta numa rampa, desvia de obstáculos e acaba alcançado pelo Yeti](docs/media/perseguicao.gif)
 
 ## Por que este jogo existe
 
@@ -24,12 +24,18 @@ Também é um projeto de aprendizado. Nunca tinha feito um jogo e quis aplicar a
 
 - **Árvores e pedras** encerram a corrida.
 - **Montes de neve** deixam você mais lento.
-- **O Yeti** aparece depois de alguns segundos e vai se aproximando. Ninguém escapa para sempre: o desafio é ir mais longe que da última vez.
-- **Seu recorde** fica salvo no navegador.
+- **O Yeti** aparece depois de alguns segundos e vai se aproximando. Quando ele chega perto, um alarme vermelho pisca na parte de baixo da tela.
+- **Atraia o Yeti** para árvores e pedras: ele tropeça e fica para trás.
+- **Rampas de neve** surgem a partir dos 20 segundos. Passe por cima para saltar: no ar você não bate em nada, desce mais rápido e o Yeti perde terreno.
+- Ninguém escapa para sempre: o desafio é ir mais longe que da última vez. **Seu recorde** fica salvo no navegador.
 
-| Tela inicial | Yeti em perseguição | Fim da corrida |
+| Tela inicial | Salto na rampa | Yeti em perseguição |
 |---|---|---|
-| ![Tela inicial](docs/media/tela-inicial.png) | ![Yeti em perseguição](docs/media/yeti-em-perseguicao.png) | ![Fim da corrida](docs/media/fim-de-corrida.png) |
+| ![Tela inicial com o título nevado, o esquiador saltando e o Yeti atrás](docs/media/tela-inicial.png) | ![O esquiador no ar depois de uma rampa de neve](docs/media/salto-na-rampa.png) | ![O Yeti logo atrás do esquiador](docs/media/yeti-em-perseguicao.png) |
+
+| Menu de pausa | Fim da corrida |
+|---|---|
+| ![Menu de pausa com Continuar e Sair para o início](docs/media/menu-de-pausa.png) | ![Tela de fim: o Yeti pegou você, com distância, tempo e recorde](docs/media/fim-de-corrida.png) |
 
 ## Os princípios do jogo
 
@@ -41,20 +47,26 @@ Também é um projeto de aprendizado. Nunca tinha feito um jogo e quis aplicar a
 
 ## Onde estamos
 
-**Fase atual:** MVP pronto, aguardando o playtest com outras pessoas.
+**Fase atual:** MVP publicado e em playtest com outras pessoas, já com a primeira mecânica nova (rampas de salto).
 
 | Etapa | Status |
 |---|---|
 | 1–3. Conceito, protótipo cinza e validação do core loop | Concluído |
 | 4. Vertical slice: arte, sons e visual 2.5D | Concluído |
-| 5. MVP: telas de início e fim, recorde salvo, pausa e testes | Concluído, playtest em andamento |
-| 6. Publicação | Próximo passo |
+| 5. MVP: telas de início e fim, recorde salvo, pausa e testes | Concluído |
+| 6. Publicação no navegador (GitHub Pages) | Concluído |
+| Corridas mais longas: Yeti tropeça nos obstáculos (spec 003) | Concluído |
+| Rampas de salto (spec 004) | Concluído, em playtest |
+| Visual: tela inicial nova, esquiador, monte de neve e cenário lateral | Concluído |
+| Yeti mais bravo com o tempo | Próximo passo |
+| Ranking com nome do jogador (spec 005) e celular | Depois do MVP |
 
 O que já aprendemos nos playtests:
 
 - Nenhuma morte pareceu injusta, e a distribuição de obstáculos está boa.
-- A melhor corrida fica perto de 26 segundos. Isso é curto, e já temos ideias para alongar as corridas.
-- O monte de neve foi confundido com uma pedra e precisa de um visual mais claro.
+- No início, toda corrida terminava perto de 26 segundos, e os jogadores diziam que "não dava para ir além". Com os tropeços do Yeti, o recorde passou de 2.000 m e quase 2 minutos, e a vontade de jogar de novo subiu de 2–3 para 7 (de 10).
+- Depois disso, os jogadores pediram algo mais para fazer além de desviar. Daí vieram as rampas de salto.
+- O monte de neve era confundido com uma pedra e ganhou um visual mais fofo e claro.
 
 O registro completo está no [diário de playtests](docs/playtest-log.md), e as próximas melhorias estão nas [issues do projeto](https://github.com/rodrigo-seixas/project-yeti/issues).
 
@@ -70,11 +82,11 @@ O projeto segue **Spec-Driven Development**. Cada etapa começa com uma spec (pr
 - [Como a arte é gerada](docs/asset-pipeline.md)
 - [Metas de performance](docs/performance.md)
 
-Os documentos de detalhe estão em inglês.
+As specs estão em português. Os demais documentos de detalhe estão em inglês.
 
 ## Fora do escopo do MVP
 
-O MVP prova só o core loop: esquiar, desviar, ser perseguido, ver a distância e jogar de novo. Ranking online, contas, controles por toque, monetização e progressão ficam para depois.
+O MVP prova só o core loop: esquiar, desviar, ser perseguido, ver a distância e jogar de novo. Ranking de jogadores, contas, controles por toque (celular), monetização e progressão ficam para depois.
 
 ## Originalidade
 
