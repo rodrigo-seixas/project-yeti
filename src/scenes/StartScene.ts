@@ -30,7 +30,13 @@ export class StartScene extends Phaser.Scene {
     this.addTitle();
     this.addInstructions();
 
-    this.input.keyboard!.once('keydown-SPACE', () => this.scene.start('run'));
+    // Ignore auto-repeat, so a Space still held from the pause menu doesn't start a new run by itself.
+    const startOnSpace = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      this.input.keyboard!.off('keydown-SPACE', startOnSpace);
+      this.scene.start('run');
+    };
+    this.input.keyboard!.on('keydown-SPACE', startOnSpace);
   }
 
   private drawSky(): void {

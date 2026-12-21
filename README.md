@@ -20,7 +20,7 @@ Também é um projeto de aprendizado. Nunca tinha feito um jogo e quis aplicar a
 |---|---|
 | **← →** | esquiar para os lados |
 | **Espaço** | começar e jogar de novo |
-| **Esc / P** | pausar |
+| **Esc / P** | pausar (menu: continuar ou sair para o início) |
 
 - **Árvores e pedras** encerram a corrida.
 - **Montes de neve** deixam você mais lento.

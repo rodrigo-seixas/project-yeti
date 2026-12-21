@@ -2,6 +2,9 @@ import Phaser from 'phaser';
 import { playCapture, playCrash, playJumpLand, playJumpTakeoff, playYetiAlarm, playYetiTrip, playYetiWarning } from '../audio/sfx';
 import { createBestScoreStore, type BestScoreStore } from '../game/bestScore';
 import {
+  openPauseMenu, pauseMenuStep, PAUSE_CONFIRM_OPTIONS, PAUSE_MENU_OPTIONS, type PauseInput, type PauseMenuState,
+} from '../game/pauseMenu';
+import {
   JUMP_AIR_MS,
   MIN_LANE_GAP,
   YETI_JUMP_PUSHBACK,
@@ -156,6 +159,10 @@ export class RunScene extends Phaser.Scene {
   private bestLabel!: Phaser.GameObjects.Text;
   private pauseOverlay!: Phaser.GameObjects.Container;
   private pauseKeys: Phaser.Input.Keyboard.Key[] = [];
+  private pauseSelectKeys: Phaser.Input.Keyboard.Key[] = [];
+  private pauseMenu: PauseMenuState = openPauseMenu();
+  private pauseQuestion!: Phaser.GameObjects.Text;
+  private pauseOptions: Phaser.GameObjects.Text[] = [];
 
   constructor() {
     super('run');
@@ -219,6 +226,7 @@ export class RunScene extends Phaser.Scene {
     this.time.paused = false;
     this.createPauseOverlay();
     this.pauseKeys = [Phaser.Input.Keyboard.KeyCodes.ESC, Phaser.Input.Keyboard.KeyCodes.P].map((code) => this.input.keyboard!.addKey(code));
+    this.pauseSelectKeys = [Phaser.Input.Keyboard.KeyCodes.ENTER, Phaser.Input.Keyboard.KeyCodes.SPACE].map((code) => this.input.keyboard!.addKey(code));
     // Pause automatically when the player leaves the tab or window.
     const pauseOnBlur = () => this.setPaused(true);
     this.game.events.on(Phaser.Core.Events.BLUR, pauseOnBlur);
@@ -242,7 +250,14 @@ export class RunScene extends Phaser.Scene {
     }
     const pausePressed = this.pauseKeys.some((key) => Phaser.Input.Keyboard.JustDown(key));
     if (this.isPaused) {
-      if (pausePressed || Phaser.Input.Keyboard.JustDown(this.cursors.space)) this.setPaused(false);
+      // Read every key so none stays "just pressed" for a later frame.
+      const selectPressed = this.pauseSelectKeys.map((key) => Phaser.Input.Keyboard.JustDown(key)).some(Boolean);
+      const upPressed = Phaser.Input.Keyboard.JustDown(this.cursors.up);
+      const downPressed = Phaser.Input.Keyboard.JustDown(this.cursors.down);
+      if (pausePressed) this.handlePauseInput('back');
+      else if (selectPressed) this.handlePauseInput('select');
+      else if (upPressed) this.handlePauseInput('up');
+      else if (downPressed) this.handlePauseInput('down');
       return;
     }
     if (pausePressed) {
@@ -343,18 +358,72 @@ export class RunScene extends Phaser.Scene {
     this.isPaused = paused;
     // Stops the spawn timers too.
     this.time.paused = paused;
+    if (paused) {
+      this.pauseMenu = openPauseMenu();
+      this.renderPauseMenu();
+    }
     this.pauseOverlay.setVisible(paused);
   }
 
+  private handlePauseInput(input: PauseInput): void {
+    const { state, action } = pauseMenuStep(this.pauseMenu, input);
+    if (action === 'resume') {
+      this.setPaused(false);
+      return;
+    }
+    if (action === 'exit') {
+      // Leaving abandons the run: it does not count towards the record.
+      this.time.paused = false;
+      this.scene.start('start');
+      return;
+    }
+    this.pauseMenu = state;
+    this.renderPauseMenu();
+  }
+
   private createPauseOverlay(): void {
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x193547, 0.45).setOrigin(0, 0);
-    const title = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 24, 'PAUSADO', {
+    const x = GAME_WIDTH / 2;
+    const y = GAME_HEIGHT / 2;
+    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x193547, 0.55).setOrigin(0, 0);
+    const title = this.add.text(x, y - 110, 'PAUSADO', {
       color: '#ffffff', fontFamily: 'monospace', fontSize: '44px', fontStyle: 'bold',
     }).setOrigin(0.5);
-    const hint = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 30, 'ESC, P ou ESPAÇO para continuar', {
-      color: '#e8f1f6', fontFamily: 'monospace', fontSize: '18px',
+    this.pauseQuestion = this.add.text(x, y - 56, '', {
+      color: '#e8f1f6', fontFamily: 'monospace', fontSize: '17px', align: 'center',
     }).setOrigin(0.5);
-    this.pauseOverlay = this.add.container(0, 0, [shade, title, hint]).setDepth(HUD_DEPTH + 10).setVisible(false);
+    this.pauseOptions = [0, 1].map((index) => {
+      const option = this.add.text(x, y + index * 52, '', {
+        fontFamily: 'monospace', fontSize: '24px', fontStyle: 'bold', padding: { x: 18, y: 8 },
+      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      // Mouse works too: hover highlights, click chooses.
+      option.on('pointerover', () => {
+        if (this.pauseMenu.selected === index) return;
+        this.pauseMenu = { ...this.pauseMenu, selected: index };
+        this.renderPauseMenu();
+      });
+      option.on('pointerdown', () => {
+        this.pauseMenu = { ...this.pauseMenu, selected: index };
+        this.handlePauseInput('select');
+      });
+      return option;
+    });
+    const hint = this.add.text(x, y + 130, '↑ ↓ escolher   ENTER confirmar   ESC continuar', {
+      color: '#c9dce7', fontFamily: 'monospace', fontSize: '15px',
+    }).setOrigin(0.5);
+    this.pauseOverlay = this.add.container(0, 0, [shade, title, this.pauseQuestion, ...this.pauseOptions, hint])
+      .setDepth(HUD_DEPTH + 10).setVisible(false);
+  }
+
+  private renderPauseMenu(): void {
+    const confirming = this.pauseMenu.screen === 'confirm';
+    this.pauseQuestion.setText(confirming ? 'Sair da corrida?\nEsta distância não conta para o recorde.' : '');
+    const labels = confirming ? PAUSE_CONFIRM_OPTIONS : PAUSE_MENU_OPTIONS;
+    this.pauseOptions.forEach((option, index) => {
+      const isSelected = index === this.pauseMenu.selected;
+      option.setText(isSelected ? `▶ ${labels[index]} ◀` : labels[index]);
+      option.setColor(isSelected ? '#193547' : '#e8f1f6');
+      option.setBackgroundColor(isSelected ? '#f4f9fc' : 'rgba(0,0,0,0)');
+    });
   }
 
   private drawSlope(): void {
