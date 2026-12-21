@@ -1,80 +1,80 @@
-# Spec 003: Longer runs, where skill moves the record
+# Spec 003: Corridas mais longas, em que a habilidade aumenta o recorde
 
-- **Status:** Phase 1 implemented (2026-12-16); designer playtest pending
-- **Approved by designer (2026-12-16):** start with phase 1 only; mounds stall the Yeti; no lure hint at first.
+- **Status:** Fase 1 implementada (2026-12-16); playtest do designer pendente
+- **Aprovada pelo designer (2026-12-16):** começar só pela fase 1; montes seguram o Yeti; sem dica de "atrair" no começo.
 - **Issue:** #13
-- **Depends on:** spec 002 (MVP), playtest session 6
+- **Depende de:** spec 002 (MVP), sessão de playtest 6
 
-## Problem
+## Problema
 
-Every run ends at the same place. The designer and two external players all topped out at about 26 s (525–527 m). The Yeti's approach depends only on time, so nothing the player does buys ground. The only skill is "don't crash". Players restart a few times, find the ceiling, and leave. Replay intent scored 2/10 and 3/10, and both players named the cause: "not possible to go beyond", "no way to get an advantage".
+Toda corrida termina no mesmo ponto. O designer e dois jogadores externos chegaram, todos, a cerca de 26 s (525–527 m). A aproximação do Yeti depende só do tempo, então nada do que o jogador faz rende terreno. A única habilidade é "não bater". Os jogadores reiniciam algumas vezes, encontram o teto e vão embora. A vontade de jogar de novo ficou em 2/10 e 3/10, e os dois jogadores apontaram a causa: "não é possível ir além" e "não consigo vantagem".
 
-## Goal (outcome)
+## Objetivo (outcome)
 
-A player's record grows with their skill. A good player should regularly beat a first-time player, and the playtest should show it.
+O recorde do jogador cresce com a habilidade dele. Um bom jogador deve bater com frequência quem joga pela primeira vez, e o playtest precisa mostrar isso.
 
-**Success metrics (next playtest, 3 or more players):**
-- Best run varies between players by at least 30% (today: 525 vs. 527 m).
-- The average best run lands in the 30–90 s core-loop exit range (today: ~26 s).
-- Replay intent averages 6/10 or more (today: 2.5).
-- Still zero deaths reported as unfair.
+**Métricas de sucesso (próximo playtest, 3 jogadores ou mais):**
+- A melhor corrida varia pelo menos 30% entre os jogadores (hoje: 525 contra 527 m).
+- A média das melhores corridas fica na faixa de saída do core loop, de 30–90 s (hoje: ~26 s).
+- A vontade de jogar de novo tem média de 6/10 ou mais (hoje: 2,5).
+- Continua sem nenhuma morte relatada como injusta.
 
-## Decided constraints
+## Restrições decididas
 
-- Capture stays inevitable (P1 #2). Runs get longer, not endless.
-- Keyboard only (← →). No new controls.
-- One new mechanic at a time, with a playtest between them.
+- A captura continua inevitável (P1 #2). As corridas ficam mais longas, não infinitas.
+- Só teclado (← →). Nenhum controle novo.
+- Uma mecânica nova por vez, com um playtest entre elas.
 
-## Proposal: two phases
+## Proposta: duas fases
 
-### Phase 1: Yeti trips on obstacles (proposal, recommended first)
+### Fase 1: o Yeti tropeça nos obstáculos (proposta, recomendada primeiro)
 
-Obstacles keep scrolling past the skier until they reach the Yeti's row. The Yeti follows the skier's x with a lag. A player who skims close to a tree or rock can lead the Yeti into it.
+Os obstáculos continuam descendo depois de passar pelo esquiador, até chegar à linha do Yeti. O Yeti segue o x do esquiador com atraso. Um jogador que passa raspando numa árvore ou pedra pode levar o Yeti a bater nela.
 
-Why first: it uses obstacles that already exist, adds no new art, and turns the hazard the player already reads into a tool. That is pure skill.
+Por que primeiro: usa obstáculos que já existem, não precisa de arte nova e transforma o perigo que o jogador já lê numa ferramenta. É habilidade pura.
 
-**User stories**
-1. As a player, I can lure the Yeti into a tree or rock so it trips and falls back, which gives me more time.
-2. As a player, I clearly see and hear when the Yeti trips, so I learn the trick without a tutorial.
-3. As a player, I see a different result between a careful run and a clever run, so I have a reason to try again.
+**Histórias de usuário**
+1. Como jogador, posso atrair o Yeti para uma árvore ou pedra, para ele tropeçar e ficar para trás, o que me dá mais tempo.
+2. Como jogador, vejo e ouço claramente quando o Yeti tropeça, então aprendo o truque sem tutorial.
+3. Como jogador, vejo resultados diferentes entre uma corrida cuidadosa e uma corrida esperta, então tenho motivo para tentar de novo.
 
-**Acceptance criteria**
-1. When the Yeti, while visible and pursuing, touches a tree or rock, it trips. It is pushed back down the screen by `YETI_TRIP_PUSHBACK` (proposal: 60 px, about 4–5 s of chase) and stops approaching for `YETI_TRIP_STUN` (proposal: 1 s).
-2. A tripped Yeti cannot trip again during the stun, so one obstacle can't push it off-screen in one pass.
-3. The Yeti never goes further back than its starting position (just below the screen).
-4. Feedback: a trip pose or a short shake, the HUD shows "YETI TROPEÇOU!" for about 1 s, and a short trip sound plays.
-5. Snow mounds don't trip the Yeti. Proposal: a mound slows it the same way it slows the skier, which keeps the rule symmetrical. Decide during the build.
-6. Rules live in `src/game/rules.ts` and are covered by unit tests (pushback limit, stun, no double trip).
-7. No regressions: spawn fairness, pause, restart and best score keep working, `npm test` passes, and performance stays at about 60 fps.
+**Critérios de aceitação**
+1. Quando o Yeti, visível e perseguindo, encosta numa árvore ou pedra, ele tropeça. Ele é empurrado para baixo na tela em `YETI_TRIP_PUSHBACK` (proposta: 60 px, cerca de 4–5 s de perseguição) e para de se aproximar por `YETI_TRIP_STUN` (proposta: 1 s).
+2. Um Yeti que tropeçou não tropeça de novo durante o atordoamento, para que um único obstáculo não o empurre para fora da tela de uma vez.
+3. O Yeti nunca vai mais para trás que a posição inicial (logo abaixo da tela).
+4. Feedback: uma pose de tropeço ou um tremor curto, o HUD mostra "YETI TROPEÇOU!" por cerca de 1 s e toca um som curto de tropeço.
+5. Montes de neve não fazem o Yeti tropeçar. Proposta: o monte desacelera o Yeti do mesmo jeito que desacelera o esquiador, o que mantém a regra simétrica. Decidir durante a construção.
+6. As regras ficam em `src/game/rules.ts` e são cobertas por testes unitários (limite do recuo, atordoamento, sem tropeço duplo).
+7. Sem regressões: a justiça no spawn, a pausa, o reinício e o recorde continuam funcionando, `npm test` passa e a performance fica em cerca de 60 fps.
 
-### Phase 2: Jump ramps (proposal, only if phase 1 misses the goal)
+### Fase 2: rampas de salto (proposta, só se a fase 1 não atingir o objetivo)
 
-A ramp is a new slope element. Passing over it launches the skier: about 1 s of air, immune to obstacles and mounds, and the Yeti is pushed back.
+A rampa é um elemento novo da pista. Passar por ela lança o esquiador: cerca de 1 s no ar, imune a obstáculos e montes, e o Yeti é empurrado para trás.
 
-Kept for later because it needs a new sprite, a jump pose and spawn rules. It also risks adding a second trick before we know whether the first one is enough.
+Ficou para depois porque precisa de um sprite novo, uma pose de salto e regras de spawn. Também corre o risco de adicionar um segundo truque antes de sabermos se o primeiro basta.
 
-## Non-goals
+## Fora do escopo
 
-- Power-ups, lives, shields or any way to escape for good.
-- Online leaderboard, accounts, music.
-- Art passes for mound and skier (#14, #15) and sound redesign (#16).
-- Adaptive Yeti (#17): revisit only if phase 1 makes runs feel monotonous.
+- Power-ups, vidas, escudos ou qualquer forma de escapar de vez.
+- Ranking online, contas, música.
+- Revisões de arte do monte e do esquiador (#14, #15) e redesenho dos sons (#16).
+- Yeti adaptativo (#17): rever só se a fase 1 deixar as corridas monótonas.
 
-## Open questions
+## Perguntas em aberto
 
-1. Pushback and stun values: tune in the designer's own play before the external playtest.
-2. Should the Yeti's ramp keep its 25 s cap, or keep growing slowly so very long runs still end? Proposal: keep the cap and watch run length in the playtest.
-3. Do trips need a visible "lure" hint, for example the Yeti's shadow or its row marked on the slope? Proposal: no hint at first. Add one only if players don't discover the trick.
+1. Valores de recuo e de atordoamento: ajustar no jogo do próprio designer antes do playtest externo.
+2. A aceleração do Yeti mantém o teto de 25 s, ou continua crescendo devagar para que corridas muito longas também terminem? Proposta: manter o teto e observar a duração das corridas no playtest.
+3. Os tropeços precisam de uma dica visível de "atrair", por exemplo a sombra do Yeti ou a linha dele marcada na pista? Proposta: sem dica no começo. Adicionar uma só se os jogadores não descobrirem o truque.
 
-## Tasks (phase 1)
+## Tasks (fase 1)
 
-1. Rules: `yetiTripPushback` / stun state in `rules.ts`, with tests.
-2. Collision between the Yeti and trees or rocks in `RunScene`, with pushback and stun.
-3. Feedback: HUD text, a short trip sound in `sfx.ts`, and a trip pose or shake.
-4. Tune the values with a bot run and the designer's play, then record them in `game-mechanics.md`.
-5. Publish and playtest with 3 or more players using the same 8 questions. Record session 7.
+1. Regras: estado de `yetiTripPushback` / atordoamento em `rules.ts`, com testes.
+2. Colisão entre o Yeti e árvores ou pedras no `RunScene`, com recuo e atordoamento.
+3. Feedback: texto no HUD, um som curto de tropeço em `sfx.ts` e uma pose de tropeço ou tremor.
+4. Ajustar os valores com um bot e com o jogo do designer, e registrá-los em `game-mechanics.md`.
+5. Publicar e fazer o playtest com 3 jogadores ou mais, usando as mesmas 8 perguntas. Registrar a sessão 7.
 
-## Build notes (phase 1)
+## Notas da construção (fase 1)
 
-- The Yeti trips only once it is on screen, so trips read as the player's doing, not as luck off-screen.
-- A bot that only dodges was caught at 24.7–32.5 s (0–2 trips). A bot that skims obstacles reached 28–39 s (1–4 trips). Without trips, the ceiling is still ~25 s. The bot ran with skier crashes disabled to isolate the Yeti, so these are upper bounds: real players also have to dodge.
+- O Yeti só tropeça quando já está na tela, para que o tropeço pareça obra do jogador e não sorte fora da tela.
+- Um bot que só desvia foi pego entre 24,7 e 32,5 s (0–2 tropeços). Um bot que passa raspando nos obstáculos chegou a 28–39 s (1–4 tropeços). Sem tropeços, o teto continua em ~25 s. O bot rodou com as batidas do esquiador desligadas para isolar o Yeti, então esses números são limites superiores: jogadores reais também precisam desviar.
