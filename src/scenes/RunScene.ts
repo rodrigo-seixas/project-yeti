@@ -67,9 +67,11 @@ const OBSTACLE_SPRITES: Record<ObstacleKind, { width: number; originY: number }>
 };
 
 // Ramps (spec 004): on-screen width at the skier's row, anchor and hit radius.
-const RAMP_SPRITE = { width: 80, originY: 0.62 };
-const RAMP_RADIUS = 32;
+const RAMP_SPRITE = { width: 88, originY: 0.62 };
+const RAMP_RADIUS = 35;
 const RAMP_SPAWN_Y = -50;
+// Obstacle rows spawned while a ramp is above this row avoid the ramp's lane.
+const RAMP_CLEAR_ROWS_Y = RAMP_SPAWN_Y + 260;
 const JUMP_MESSAGE_MS = 900;
 
 interface Ramp {
@@ -94,9 +96,11 @@ const LIFT_CABLE_LANE_OFFSET = 0.045;
 const LIFT_TOWER_WIDTH = 40;
 const LIFT_TOWER_SPAWN_MS = 2_600;
 const LIFT_CHAIR_WIDTH = 30;
-const LIFT_CHAIR_SPAWN_MS = 1_400;
-// Chairs climb faster than the skier descends, so they visibly go up the screen.
-const LIFT_CHAIR_SPEED = 320;
+const LIFT_CHAIR_SPAWN_MS = 850;
+// Chairs climb well below the skier's downhill speed (#41), so they drift slowly down the
+// screen and never make the skier look slow.
+const LIFT_CHAIR_SPEED = 120;
+const LIFT_CHAIR_SPAWN_Y = -100;
 const LIFT_DEPTH = 700;
 const LODGE_LANE = -1.5;
 const LODGE_WIDTH = 118;
@@ -239,7 +243,7 @@ export class RunScene extends Phaser.Scene {
     this.createScenery();
     this.time.addEvent({ delay: TUFT_SPAWN_MS, callback: this.spawnSnowTufts, callbackScope: this, loop: true });
     this.time.addEvent({ delay: LIFT_TOWER_SPAWN_MS, callback: () => this.spawnLiftTower(-80), loop: true });
-    this.time.addEvent({ delay: LIFT_CHAIR_SPAWN_MS, callback: () => this.spawnLiftChair(GAME_HEIGHT + 80), loop: true });
+    this.time.addEvent({ delay: LIFT_CHAIR_SPAWN_MS, callback: () => this.spawnLiftChair(LIFT_CHAIR_SPAWN_Y), loop: true });
     this.time.addEvent({ delay: 950, callback: this.spawnObstacle, callbackScope: this, loop: true });
   }
 
@@ -480,7 +484,7 @@ export class RunScene extends Phaser.Scene {
     for (let y = -40; y < GAME_HEIGHT + 40; y += 30) this.spawnSnowTufts(y);
     this.drawLiftCables();
     for (let y = -80; y < GAME_HEIGHT + 80; y += LIFT_TOWER_SPAWN_MS / 1000 * DOWNHILL_SPEED * 0.6) this.spawnLiftTower(y);
-    for (let y = -60; y < GAME_HEIGHT + 80; y += 95) this.spawnLiftChair(y);
+    for (let y = -60; y < GAME_HEIGHT + 80; y += 105) this.spawnLiftChair(y);
   }
 
   // A soft lump of powder: white bumps over a pale blue shadow, drawn once.
@@ -551,7 +555,8 @@ export class RunScene extends Phaser.Scene {
     this.liftChairs = this.liftChairs.filter((chair) => {
       const groundY = chair.display.getData('groundY') as number;
       const next = groundY + (amount - LIFT_CHAIR_SPEED * step) * this.depthScaleAt(groundY);
-      if (next < -140) {
+      // Chairs normally drift down; on a mound slowdown they can creep up, so drop them past either edge.
+      if (next > GAME_HEIGHT + 140 || next < -200) {
         chair.display.destroy();
         return false;
       }
@@ -613,7 +618,10 @@ export class RunScene extends Phaser.Scene {
     if (!this.isRunning) return;
 
     const y = -50;
-    const lanes = pickRowLanes(Math.random);
+    // Keep new obstacles out of the lane of a ramp still near the top (#41): ramps move slowly
+    // there, so the next row could otherwise land right on one.
+    const rampLanes = this.ramps.filter((ramp) => ramp.display.y < RAMP_CLEAR_ROWS_Y).map((ramp) => ramp.lane);
+    const lanes = pickRowLanes(Math.random).filter((lane) => rampLanes.every((rampLane) => Math.abs(rampLane - lane) >= MIN_LANE_GAP));
 
     for (const lane of lanes) {
       const kind = pickObstacleKind(Math.random);
