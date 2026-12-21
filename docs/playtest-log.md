@@ -130,3 +130,18 @@ Build: Yeti trips, panel-free HUD, alarm, puffy mound. Answers consolidated by t
 - P1: go over something to speed up or score points; jump off an ice ramp to fly and speed up. Matches parked jump ramps (spec 003 phase 2).
 - P2: once the Yeti is close, it's over; only a jump could help (and might be too strong); a boost for players who pay to remove ads (joke).
 - P2: "sometimes the Yeti was coming and no rock showed up, only trees and snow." **Bug confirmed:** Phaser's `RND.weightedPick` is biased toward the start of the list, so trees were 57%, rocks 31% and mounds 12% instead of 40/40/20. Fixed with a uniform pick. Note that trees also trip the Yeti; P2 assumed only rocks did.
+
+## 2026-12-21 — Session 10 (ramps round, external players)
+
+Build: jump ramps (spec 004, revised in #39 and #41), new start screen, pause menu, new skier (option A). Answers sent by the designer.
+
+| Player | Best run | Runs | Ramps |
+|---|---|---|---|
+| P1 | 1264 m | 5 | Used them; "they balanced the game a bit" |
+| P2 | 2096 m | 7 | Used them; believes they could escape for longer |
+
+**Reading:** both players found and used the ramps without being told, which meets the spec 004 goal. Nobody said the ramps made the game too easy. The record now separates players (1264 vs. 2096 m, a 66% spread, above spec 003's 30% target). Runs per player held at 5 and went up to 7. P2's comment reads as a wish to keep going, not as a complaint.
+
+**Not collected this round:** why they stopped, unfair deaths, and the 0–10 replay score.
+
+**Decision (designer, 2026-12-21):** close v1.0 with the ramps as they are. The angry Yeti (#25) moves to v1.1.
