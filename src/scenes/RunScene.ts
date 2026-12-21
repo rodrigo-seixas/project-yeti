@@ -67,8 +67,8 @@ const OBSTACLE_SPRITES: Record<ObstacleKind, { width: number; originY: number }>
 };
 
 // Ramps (spec 004): on-screen width at the skier's row, anchor and hit radius.
-const RAMP_SPRITE = { width: 66, originY: 0.62 };
-const RAMP_RADIUS = 28;
+const RAMP_SPRITE = { width: 80, originY: 0.62 };
+const RAMP_RADIUS = 32;
 const RAMP_SPAWN_Y = -50;
 const JUMP_MESSAGE_MS = 900;
 
@@ -714,9 +714,9 @@ export class RunScene extends Phaser.Scene {
   private updateJumpLook(airborne: boolean): void {
     const lift = jumpHeight(this.runElapsed, this.jumpEndsAt);
     this.skier.y = SKIER_Y - lift;
-    this.skier.setScale(this.skierBaseScale * (1 + lift / 200));
+    this.skier.setScale(this.skierBaseScale * (1 + lift / 240));
     this.skier.setDepth(SKIER_Y + (airborne ? 200 : 0));
-    this.skierShadow.setVisible(airborne).setPosition(this.skier.x, SKIER_Y + 4).setScale(1 - lift / 90);
+    this.skierShadow.setVisible(airborne).setPosition(this.skier.x, SKIER_Y + 4).setScale(1 - lift / 120);
     if (this.wasAirborne && !airborne) this.playSound(playJumpLand);
     this.wasAirborne = airborne;
   }

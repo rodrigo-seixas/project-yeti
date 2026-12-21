@@ -105,8 +105,8 @@ Tune one dimension at a time. Use controlled seeds or repeatable patterns during
 
 ## Jump ramps (spec 004)
 
-- Ice ramps appear from 20 s of run time, one every 7–10 s, in a lane clear of the obstacles near the top of the slope.
-- Skiing over a ramp starts a 900 ms jump: the skier is lifted on an arc with a shadow left on the snow, ignores trees, rocks and mounds, and goes downhill × 1.4. Collisions stay off for 150 ms after landing.
+- Packed-snow ramps (white wedge facing the skier, snow drifts on the sides, #39) appear from 20 s of run time, one every 7–10 s, in a lane clear of the obstacles near the top of the slope.
+- Skiing over a ramp starts a 1.3 s jump (#39): the skier is lifted on an arc (peak 42 px) with a shadow left on the snow, ignores trees, rocks and mounds, and goes downhill × 1.4. Collisions stay off for 150 ms after landing.
 - On take-off the Yeti is pushed back 30 px (never past its start), and it does not approach while the skier is in the air. The Yeti runs over ramps with no effect.
 - Feedback: "SALTO!" in the message area, a whoosh on take-off and a snow crunch on landing.
 

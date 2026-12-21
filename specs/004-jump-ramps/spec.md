@@ -42,7 +42,8 @@ As rampas entram **sozinhas, sem o Yeti bravo (#25)**, para o próximo playtest 
 | Frequência | Uma rampa a cada 7–10 s |
 | Posição | Uma faixa própria na fileira, a pelo menos `MIN_LANE_GAP` dos obstáculos, para nunca ficar bloqueada |
 | Gatilho | O esquiador passa por cima da rampa (mesmo teste de colisão dos obstáculos) |
-| Tempo no ar | 900 ms. No ar, o esquiador fica imune a árvores, pedras e montes |
+| Tempo no ar | 1,3 s (era 900 ms, revisado em #39). No ar, o esquiador fica imune a árvores, pedras e montes |
+| Altura do salto | Pico de 42 px (era 30 px, revisado em #39) |
 | Aterrissagem | 150 ms de tolerância depois de aterrissar, para que pousar na borda de um obstáculo não seja batida instantânea |
 | Boost | No ar, a velocidade de descida é × 1,4 (mais distância) |
 | Yeti | Recua 30 px na decolagem (metade dos 60 px de um tropeço) e não se aproxima enquanto o esquiador está no ar |
@@ -54,7 +55,7 @@ As rampas entram **sozinhas, sem o Yeti bravo (#25)**, para o próximo playtest 
 1. As rampas surgem a partir dos 20 s, na frequência acima, nunca se sobrepõem aos obstáculos da fileira e usam escala e ordenação de profundidade como os outros objetos.
 2. Passar por uma rampa inicia um salto. Durante o salto, o esquiador ignora colisões, desce mais rápido e o Yeti não ganha terreno.
 3. Na decolagem, o Yeti recua 30 px, nunca além da posição inicial.
-4. Feedback: sprite novo de rampa (cunha de gelo azul-clara, bem diferente do monte de neve branco e fofo), visual de salto (esquiador erguido, com sombra na neve), "SALTO!" na área de mensagens do HUD, e um som de decolagem e outro de aterrissagem.
+4. Feedback: sprite de rampa de **neve compactada**, quase de frente para o esquiador, com montes de neve fofa nas laterais e sulcos azulados no sentido do salto, maior que os obstáculos e diferente do monte de neve redondo (revisado em #39: antes era uma cunha de gelo azul, na diagonal), visual de salto (esquiador erguido, com sombra na neve), "SALTO!" na área de mensagens do HUD, e um som de decolagem e outro de aterrissagem.
 5. As regras (início, tempo no ar, tolerância, boost, recuo) ficam em `src/game/rules.ts`, com testes unitários.
 6. Sem regressões: a mistura de obstáculos continua 40/40/20, e tropeços, pausa, reinício, recorde e alarme continuam funcionando. `npm test` passa e a performance segue em cerca de 60 fps.
 
@@ -79,3 +80,12 @@ As rampas entram **sozinhas, sem o Yeti bravo (#25)**, para o próximo playtest 
 5. Feedback: visual do salto (esquiador erguido e sombra), mensagem "SALTO!", sons de decolagem e aterrissagem em `sfx.ts`.
 6. Ajustar com um bot e com o jogo do designer, registrar os valores em `game-mechanics.md` e publicar.
 7. Playtest com 3 ou mais jogadores usando as perguntas da rodada 2. Registrar a sessão 10.
+
+## Revisão 1 (2026-12-21, #39)
+Ajustes pedidos pelo designer depois de jogar a primeira versão:
+- **Salto:** tempo no ar de 900 ms para **1,3 s**.
+- **Feedback:** o esquiador salta mais alto (pico de 30 px para **42 px**).
+- **Rampa:** mais reta (de frente para o esquiador), com visual de **neve** em vez de "madeira azul", e um pouco maior (largura de 66 px para **80 px**, área de acionamento de 28 para 32 px).
+
+Efeito esperado: com 1,3 s no ar, o Yeti fica parado por mais tempo e o esquiador anda ×1,4 por mais tempo. Cada rampa vale cerca de 45% a mais de vantagem. Observar no playtest se ficou fácil demais. Se ficar, reduzir primeiro o recuo do Yeti (30 px).
+

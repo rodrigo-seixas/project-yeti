@@ -12,6 +12,7 @@ import {
   canYetiTrip,
   pickObstacleKind,
   JUMP_AIR_MS,
+  JUMP_PEAK_PX,
   JUMP_LANDING_GRACE_MS,
   JUMP_SPEED_MULTIPLIER,
   MOUND_SPEED_MULTIPLIER,
@@ -139,7 +140,7 @@ describe('jump ramps', () => {
   });
 
   it('keeps collisions off for a short grace after landing', () => {
-    const landsAt = 30_900;
+    const landsAt = 30_000 + JUMP_AIR_MS;
     expect(isCollisionImmune(landsAt + JUMP_LANDING_GRACE_MS - 1, landsAt)).toBe(true);
     expect(isCollisionImmune(landsAt + JUMP_LANDING_GRACE_MS, landsAt)).toBe(false);
   });
@@ -151,10 +152,11 @@ describe('jump ramps', () => {
     expect(downhillMultiplier(true, true)).toBe(JUMP_SPEED_MULTIPLIER);
   });
 
-  it('arcs the skier up and back down', () => {
+  it('jumps for 1.3 s and arcs the skier up and back down', () => {
+    expect(JUMP_AIR_MS).toBe(1300);
     const landsAt = 30_000 + JUMP_AIR_MS;
     expect(jumpHeight(30_000, landsAt)).toBeCloseTo(0);
-    expect(jumpHeight(30_000 + JUMP_AIR_MS / 2, landsAt)).toBeCloseTo(30);
+    expect(jumpHeight(30_000 + JUMP_AIR_MS / 2, landsAt)).toBeCloseTo(JUMP_PEAK_PX);
     expect(jumpHeight(landsAt, landsAt)).toBe(0);
   });
 });
