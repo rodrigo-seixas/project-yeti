@@ -89,7 +89,7 @@ export function pickObstacleKind(random: () => number): ObstacleKind {
 export const RAMP_START_MS = 20_000;
 export const RAMP_MIN_INTERVAL_MS = 7_000;
 export const RAMP_MAX_INTERVAL_MS = 10_000;
-export const JUMP_AIR_MS = 900;
+export const JUMP_AIR_MS = 1300;
 // After landing, collisions stay off a moment so touching down on an obstacle's edge is fair.
 export const JUMP_LANDING_GRACE_MS = 150;
 export const JUMP_SPEED_MULTIPLIER = 1.4;
@@ -121,7 +121,9 @@ export function downhillMultiplier(isSkierSlowed: boolean, isSkierAirborne: bool
 }
 
 /** Height (px) of the skier above the snow during a jump: a smooth arc that peaks mid-air. */
-export function jumpHeight(runElapsedMs: number, jumpEndsAtMs: number, peakPx = 30): number {
+export const JUMP_PEAK_PX = 42;
+
+export function jumpHeight(runElapsedMs: number, jumpEndsAtMs: number, peakPx = JUMP_PEAK_PX): number {
   const remaining = jumpEndsAtMs - runElapsedMs;
   if (remaining <= 0 || remaining > JUMP_AIR_MS) return 0;
   const progress = 1 - remaining / JUMP_AIR_MS;

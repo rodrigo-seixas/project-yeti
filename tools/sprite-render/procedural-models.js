@@ -114,13 +114,13 @@ function createMound() {
 }
 
 function createRamp() {
-  // An ice jump ramp (spec 004): a pale blue wedge whose riding surface rises away from the
-  // camera, glossy on top with darker ice sides, so it reads as hard ice, not soft snow.
+  // A packed-snow jump ramp (spec 004, revised in #39): a white wedge facing the camera almost
+  // straight on, with soft snow drifts along its sides, so it reads as snow.
   const ramp = new THREE.Group();
-  const halfWidth = 0.65;
-  const near = 0.8;
-  const far = -0.8;
-  const height = 0.6;
+  const halfWidth = 0.7;
+  const near = 0.85;
+  const far = -0.85;
+  const height = 0.62;
   const a = [-halfWidth, 0, near];
   const b = [halfWidth, 0, near];
   const c = [-halfWidth, 0, far];
@@ -134,25 +134,45 @@ function createRamp() {
     geometry.computeVertexNormals();
     return new THREE.Mesh(geometry, material);
   };
-  const top = new THREE.MeshStandardMaterial({ color: 0xc4ecfd, roughness: 0.2, side: THREE.DoubleSide });
-  const sides = new THREE.MeshStandardMaterial({ color: 0x5aa4d1, roughness: 0.4, flatShading: true, side: THREE.DoubleSide });
+  const top = new THREE.MeshStandardMaterial({ color: 0xeaf3fa, roughness: 0.85, side: THREE.DoubleSide });
+  const sides = new THREE.MeshStandardMaterial({ color: 0xa9c6db, roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
+  const snow = new THREE.MeshStandardMaterial({ color: 0xeef5fa, roughness: 1, flatShading: true });
   const wedge = new THREE.Group();
   wedge.add(mesh(triangles(a, b, f, a, f, e), top));
   wedge.add(mesh(triangles(a, e, c, b, d, f, c, e, f, c, f, d), sides));
-  // A slight turn shows one ice side, so the wedge reads as 3D instead of a flat panel.
-  wedge.rotation.y = -0.45;
+  // Only a slight turn, so the ramp faces the skier but still shows a little depth.
+  wedge.rotation.y = -0.12;
   ramp.add(wedge);
-  // Two darker stripes run up the riding surface and show the jump's direction.
   const slope = Math.atan2(height, near - far);
-  for (const x of [-0.32, 0.32]) {
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 1.62), new THREE.MeshBasicMaterial({ color: 0x3f87b8 }));
-    stripe.rotation.x = slope;
-    stripe.position.set(x, height / 2 + 0.012, 0);
-    wedge.add(stripe);
+  const along = (t) => ({ y: height * (1 - t), z: far + (near - far) * t });
+  // Soft snow banks along both edges: long, lumpy drifts that follow the slope.
+  const random = seeded(39);
+  for (const side of [-1, 1]) {
+    const bank = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), snow);
+    bank.scale.set(0.16, 0.2, (near - far) * 0.55);
+    bank.rotation.x = slope;
+    bank.position.set(side * (halfWidth + 0.03), height / 2 + 0.02, 0);
+    wedge.add(bank);
+    for (let i = 0; i < 4; i += 1) {
+      const t = 0.1 + i * 0.25 + random() * 0.08;
+      const { y, z } = along(t);
+      const size = 0.1 + random() * 0.05;
+      const lump = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), snow);
+      lump.scale.set(1.2, 0.7, 1.4);
+      lump.position.set(side * (halfWidth + 0.06 + random() * 0.05), y + 0.04, z);
+      wedge.add(lump);
+    }
   }
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.05, 24), new THREE.MeshBasicMaterial({ color: 0xc6dbea }));
+  // Faint groomed lines run up the riding surface and show the jump's direction.
+  for (const x of [-0.3, 0.3]) {
+    const groove = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 1.7), new THREE.MeshBasicMaterial({ color: 0x9dbdd4 }));
+    groove.rotation.x = slope;
+    groove.position.set(x, height / 2 + 0.01, 0);
+    wedge.add(groove);
+  }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xb3cde0 }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.scale.set(0.85, 1, 1);
+  shadow.scale.set(0.9, 1, 1);
   shadow.position.y = 0.005;
   ramp.add(shadow);
   return ramp;
